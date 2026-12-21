@@ -5,9 +5,9 @@ namespace Hgabka\CronBundle\Repository;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\CronBundle\Entity\CronJobSetting;
 
-class DoctrineJobSettingStore implements JobSettingStoreInterface
+readonly class DoctrineJobSettingStore implements JobSettingStoreInterface
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 

@@ -23,7 +23,7 @@ class ConfigurationTest extends TestCase
         $container->setParameter('kernel.project_dir', '/srv/app');
         $container->setParameter('kernel.logs_dir', '/srv/app/var/log');
 
-        (new HgabkaCronBundle())->getContainerExtension()?->load([$config], $container);
+        new HgabkaCronBundle()->getContainerExtension()?->load([$config], $container);
 
         return $container;
     }

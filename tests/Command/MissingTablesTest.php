@@ -31,7 +31,7 @@ class MissingTablesTest extends OrmTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        (new SchemaTool($this->em))->dropSchema($this->em->getMetadataFactory()->getAllMetadata());
+        new SchemaTool($this->em)->dropSchema($this->em->getMetadataFactory()->getAllMetadata());
 
         $this->runs = new DoctrineRunStore($this->em);
         $this->registry = new JobRegistry([], ['app:report' => ['schedule' => '* * * * *', 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null]]);

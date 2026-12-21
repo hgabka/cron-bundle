@@ -24,6 +24,6 @@ abstract class OrmTestCase extends TestCase
         $config = ORMSetup::createAttributeMetadataConfig([__DIR__ . '/../../src/Entity'], true);
         $config->enableNativeLazyObjects(true);
         $this->em = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true], $config), $config);
-        (new SchemaTool($this->em))->createSchema($this->em->getMetadataFactory()->getAllMetadata());
+        new SchemaTool($this->em)->createSchema($this->em->getMetadataFactory()->getAllMetadata());
     }
 }

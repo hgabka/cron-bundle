@@ -27,7 +27,7 @@ class CronJobPass implements CompilerPassInterface
                 continue;
             }
 
-            $attributes = (new ReflectionClass($class))->getAttributes(AsCronJob::class);
+            $attributes = new ReflectionClass($class)->getAttributes(AsCronJob::class);
             if ([] === $attributes) {
                 continue;
             }

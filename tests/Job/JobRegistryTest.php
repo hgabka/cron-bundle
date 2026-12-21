@@ -8,8 +8,8 @@ use PHPUnit\Framework\TestCase;
 
 class JobRegistryTest extends TestCase
 {
-    private const MARK = ['name' => 'hgabka:links:check', 'command' => 'hgabka:links:check', 'options' => '', 'schedule' => '30 3 * * *', 'timeout' => 3600, 'enabled' => true, 'requires' => null, 'description' => null, 'source' => 'X'];
-    private const NONE = ['schedule' => null, 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null];
+    private const array MARK = ['name' => 'hgabka:links:check', 'command' => 'hgabka:links:check', 'options' => '', 'schedule' => '30 3 * * *', 'timeout' => 3600, 'enabled' => true, 'requires' => null, 'description' => null, 'source' => 'X'];
+    private const array NONE = ['schedule' => null, 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null];
 
     public function testTheConfigurationOverridesTheMark(): void
     {
@@ -27,9 +27,9 @@ class JobRegistryTest extends TestCase
 
         self::assertFalse($registry->get('hgabka:links:check')?->manual, 'the configuration forbids it');
         self::assertTrue($registry->get('invoicing')?->manual, 'the configuration allows it');
-        self::assertTrue((new JobRegistry([self::MARK]))->get('hgabka:links:check')?->manual, 'allowed by default');
-        self::assertFalse((new JobRegistry([$forbidden]))->get('invoicing')?->manual, 'the mark forbids it');
-        self::assertFalse((new JobRegistry([], ['app:x' => ['schedule' => '0 * * * *', 'manual' => false] + self::NONE]))->get('app:x')?->manual, 'a job of the project');
+        self::assertTrue(new JobRegistry([self::MARK])->get('hgabka:links:check')?->manual, 'allowed by default');
+        self::assertFalse(new JobRegistry([$forbidden])->get('invoicing')?->manual, 'the mark forbids it');
+        self::assertFalse(new JobRegistry([], ['app:x' => ['schedule' => '0 * * * *', 'manual' => false] + self::NONE])->get('app:x')?->manual, 'a job of the project');
     }
 
     public function testAnExcludedJobIsNoJobAtAll(): void
@@ -66,19 +66,19 @@ class JobRegistryTest extends TestCase
 
     public function testAJobOfTheProject(): void
     {
-        self::assertSame('app:report', (new JobRegistry([], ['app:report' => ['schedule' => '0 6 * * 1'] + self::NONE]))->get('app:report')?->command);
+        self::assertSame('app:report', new JobRegistry([], ['app:report' => ['schedule' => '0 6 * * 1'] + self::NONE])->get('app:report')?->command);
     }
 
     public function testAnUnknownJobWithoutAScheduleIsAnError(): void
     {
         $this->expectException(LogicException::class);
-        (new JobRegistry([], ['app:typo' => self::NONE]))->all();
+        new JobRegistry([], ['app:typo' => self::NONE])->all();
     }
 
     public function testABadScheduleIsAnError(): void
     {
         $this->expectException(LogicException::class);
-        (new JobRegistry([['schedule' => 'often'] + self::MARK]))->all();
+        new JobRegistry([['schedule' => 'often'] + self::MARK])->all();
     }
 
     public function testMatchTakesTheJobWithTheMostOptions(): void

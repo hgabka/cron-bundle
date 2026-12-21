@@ -17,17 +17,17 @@ use function in_array;
  * is forgotten when it is well again, so the next trouble is told again. A run that was released by hand is not a
  * trouble (somebody has seen it).
  */
-class AlertChecker
+readonly class AlertChecker
 {
     /**
      * @param list<string> $exclude names of the jobs that are not told about
      */
     public function __construct(
-        private readonly AlertStoreInterface $store,
-        private readonly JobAlertNotifierInterface $notifier,
-        private readonly DueCalculator $due,
-        private readonly bool $enabled = true,
-        private readonly array $exclude = [],
+        private AlertStoreInterface $store,
+        private JobAlertNotifierInterface $notifier,
+        private DueCalculator $due,
+        private bool $enabled = true,
+        private array $exclude = [],
     ) {
     }
 

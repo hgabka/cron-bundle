@@ -13,7 +13,7 @@ use Hgabka\CronBundle\Job\JobDefinition;
  * has come and the job has not started since then, so a job that was started by the crontab of the project at the
  * slot is not started a second time, and one that was missed (a server that was down) is caught up, once.
  */
-class DueCalculator
+readonly class DueCalculator
 {
     /** a job that never ran starts only in the minutes of its slot (not when the bundle is installed in the middle of the week) */
     public const int FIRST_RUN_WINDOW = 120;
@@ -25,7 +25,7 @@ class DueCalculator
      * @param null|string $timezone the time zone the schedules are written in ("Europe/Budapest"); null: the one of
      *                              the time the calculator is asked about, which is the default time zone of PHP
      */
-    public function __construct(private readonly ?string $timezone = null)
+    public function __construct(private ?string $timezone = null)
     {
         if (null !== $timezone) {
             // an unknown name is an error now, not a wrong time later
@@ -36,13 +36,13 @@ class DueCalculator
     /** the latest scheduled time that is not after $now (in the time zone of $now) */
     public function previousSlot(JobDefinition $job, DateTimeImmutable $now): DateTimeImmutable
     {
-        return $this->inTheZoneOf($now, (new CronExpression($job->schedule))->getPreviousRunDate($now, 0, true, $this->timezone));
+        return $this->inTheZoneOf($now, new CronExpression($job->schedule)->getPreviousRunDate($now, 0, true, $this->timezone));
     }
 
     /** the first scheduled time after $now (in the time zone of $now) */
     public function nextSlot(JobDefinition $job, DateTimeImmutable $now): DateTimeImmutable
     {
-        return $this->inTheZoneOf($now, (new CronExpression($job->schedule))->getNextRunDate($now, 0, false, $this->timezone));
+        return $this->inTheZoneOf($now, new CronExpression($job->schedule)->getNextRunDate($now, 0, false, $this->timezone));
     }
 
     public function isDue(JobDefinition $job, ?DateTimeImmutable $lastStarted, DateTimeImmutable $now): bool
