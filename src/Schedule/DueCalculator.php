@@ -3,7 +3,9 @@
 namespace Hgabka\CronBundle\Schedule;
 
 use Cron\CronExpression;
+use DateTime;
 use DateTimeImmutable;
+use DateTimeZone;
 use Hgabka\CronBundle\Job\JobDefinition;
 
 /**
@@ -19,16 +21,37 @@ class DueCalculator
     /** after this many seconds a slot that was not run is "overdue" in the admin */
     public const int OVERDUE_AFTER = 300;
 
-    /** the latest scheduled time that is not after $now */
-    public function previousSlot(JobDefinition $job, DateTimeImmutable $now): DateTimeImmutable
+    /**
+     * @param null|string $timezone the time zone the schedules are written in ("Europe/Budapest"); null: the one of
+     *                              the time the calculator is asked about, which is the default time zone of PHP
+     */
+    public function __construct(private readonly ?string $timezone = null)
     {
-        return DateTimeImmutable::createFromMutable((new CronExpression($job->schedule))->getPreviousRunDate($now, 0, true));
+        if (null !== $timezone) {
+            // an unknown name is an error now, not a wrong time later
+            new DateTimeZone($timezone);
+        }
     }
 
-    /** the first scheduled time after $now */
+    /** the latest scheduled time that is not after $now (in the time zone of $now) */
+    public function previousSlot(JobDefinition $job, DateTimeImmutable $now): DateTimeImmutable
+    {
+        return $this->inTheZoneOf($now, (new CronExpression($job->schedule))->getPreviousRunDate($now, 0, true, $this->timezone));
+    }
+
+    /** the first scheduled time after $now (in the time zone of $now) */
     public function nextSlot(JobDefinition $job, DateTimeImmutable $now): DateTimeImmutable
     {
-        return DateTimeImmutable::createFromMutable((new CronExpression($job->schedule))->getNextRunDate($now));
+        return $this->inTheZoneOf($now, (new CronExpression($job->schedule))->getNextRunDate($now, 0, false, $this->timezone));
+    }
+
+    /**
+     * The schedule is read in the configured time zone, but the times are shown (and kept in the database) in the zone
+     * of the application, like the times of the runs: the same moment, the same zone.
+     */
+    private function inTheZoneOf(DateTimeImmutable $now, DateTime $slot): DateTimeImmutable
+    {
+        return DateTimeImmutable::createFromMutable($slot)->setTimezone($now->getTimezone());
     }
 
     public function isDue(JobDefinition $job, ?DateTimeImmutable $lastStarted, DateTimeImmutable $now): bool

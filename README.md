@@ -101,6 +101,7 @@ Az attribútum paraméterei: `schedule` (cron-kifejezés, kötelező), `options`
 hgabka_cron:
     console: '%kernel.project_dir%/bin/console'
     arguments: []        # minden feladat parancssorához; üres: --env=<környezet> és --no-debug (ha nincs debug)
+    timezone: ~          # az ütemezések időzónája (pl. Europe/Budapest); üres: a PHP időzónája (date.timezone)
     output_limit: 8192   # a kimenet végéből ennyi bájtot őriz meg
     retention_days: 30   # ennél régebbi futások törlődnek
     notify:
@@ -132,6 +133,17 @@ A rétegek sorrendje: a parancs jelölése, rá a YAML, rá az adminban beállí
 - ha a szerver leállt, a kimaradt feladat egyszer pótlódik;
 - ha a feladat még soha nem futott, csak a slotja körüli percekben indul (a bundle telepítése nem indít el mindent azonnal);
 - az adatbázis egy futását „fut" állapotban elhagyó folyamat (kilőtték, újraindult a szerver) a következő futáskor „összeomlott"-nak jelölődik.
+
+### Időzóna
+
+Az ütemezési kifejezéseket (`0 5 * * *`) a runner **alapból a PHP időzónájában** (`date.timezone`) értelmezi, vagyis nem kell semmit beállítani, ha a CLI PHP időzónája az, amit a kifejezések feltételeznek. A régi crontab a szerver időzónájában futott: ha a szerver PHP-ja más zónán van (pl. UTC), az ütemezések eltolódnának. Ezt a bundle beállítása védi ki, a PHP és a szerver beállításától függetlenül:
+
+```yaml
+hgabka_cron:
+    timezone: Europe/Budapest   # alapból üres: a PHP időzónája
+```
+
+A beállítás csak az ütemezési kifejezések kiértékelését érinti (és a téli-nyári időszámítást is ennek a zónának megfelelően kezeli). A futások időpontja, az admin és a `hgabka:cron:status` kimenete továbbra is a PHP időzónájában van, hogy a lista egységes legyen. Egy ismeretlen zónanév konfigurációs hiba (az alkalmazás indulásakor, nem egy rossz időpontban).
 
 ### Egymásra futás
 

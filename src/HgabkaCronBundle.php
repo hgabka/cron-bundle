@@ -2,6 +2,7 @@
 
 namespace Hgabka\CronBundle;
 
+use DateTimeZone;
 use Hgabka\CronBundle\DependencyInjection\Compiler\CronJobPass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -25,6 +26,14 @@ class HgabkaCronBundle extends AbstractBundle
                     ->info('Added to the command line of every job, e.g. ["--env=prod", "--no-debug"]; empty: the environment and the debug mode of the project')
                     ->scalarPrototype()->end()
                     ->defaultValue([])
+                ->end()
+                ->scalarNode('timezone')
+                    ->info('The time zone the schedules are written in, e.g. "Europe/Budapest"; empty: the default time zone of PHP (date.timezone). The times of the runs and of the admin are in the time zone of PHP in any case.')
+                    ->defaultNull()
+                    ->validate()
+                        ->ifTrue(static fn (mixed $v): bool => null !== $v && (!\is_string($v) || !\in_array($v, DateTimeZone::listIdentifiers(), true)))
+                        ->thenInvalid('The time zone %s is unknown (e.g. Europe/Budapest).')
+                    ->end()
                 ->end()
                 ->integerNode('output_limit')
                     ->info('How many bytes of the end of the output of a job are kept (the output may hold personal data: only the admin sees it)')
@@ -100,6 +109,7 @@ class HgabkaCronBundle extends AbstractBundle
         $container->parameters()
             ->set('hgabka_cron.console', $config['console'])
             ->set('hgabka_cron.arguments', $arguments)
+            ->set('hgabka_cron.timezone', $config['timezone'])
             ->set('hgabka_cron.output_limit', $config['output_limit'])
             ->set('hgabka_cron.retention_days', $config['retention_days'])
             ->set('hgabka_cron.jobs', $config['jobs'])

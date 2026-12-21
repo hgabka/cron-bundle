@@ -4,6 +4,7 @@ namespace Hgabka\CronBundle\Tests\DependencyInjection;
 
 use Hgabka\CronBundle\HgabkaCronBundle;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
@@ -65,5 +66,18 @@ class ConfigurationTest extends TestCase
 
         self::assertSame(['ops@example.com', 'noc@example.com'], $container->getParameter('hgabka_cron.notify.recipients'));
         self::assertSame(['hgabka:links:check --external'], $container->getParameter('hgabka_cron.notify.exclude'));
+    }
+
+    public function testTheTimeZoneIsThatOfPhpUnlessSaid(): void
+    {
+        self::assertNull($this->load([])->getParameter('hgabka_cron.timezone'));
+        self::assertSame('Europe/Budapest', $this->load(['timezone' => 'Europe/Budapest'])->getParameter('hgabka_cron.timezone'));
+    }
+
+    public function testAnUnknownTimeZoneIsAConfigurationError(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+
+        $this->load(['timezone' => 'Mars/Olympus']);
     }
 }
