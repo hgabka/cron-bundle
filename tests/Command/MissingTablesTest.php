@@ -56,7 +56,7 @@ class MissingTablesTest extends OrmTestCase
         $runner = new JobRunner($this->states, $this->runs, $due, new ProcessFactory('console', __DIR__), new LockFactory(new InMemoryStore()));
         [$command, $input] = match ($which) {
             'run' => [new RunCommand($runner, $this->registry), []],
-            'status' => [new StatusCommand($this->states), []],
+            'status' => [new StatusCommand($this->states, $this->registry), []],
             'release' => [new ReleaseCommand($this->registry, $this->runs), ['job' => 'app:report']],
         };
 

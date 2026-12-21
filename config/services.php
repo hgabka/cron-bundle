@@ -36,7 +36,7 @@ return static function (ContainerConfigurator $container): void {
 
     // the marks of the commands are filled in by the CronJobPass
     $services->set('hgabka_cron.job_registry', JobRegistry::class)
-        ->args([[], param('hgabka_cron.jobs')])
+        ->args([[], param('hgabka_cron.jobs'), param('hgabka_cron.exclude')])
     ;
     $services->alias(JobRegistry::class, 'hgabka_cron.job_registry');
 

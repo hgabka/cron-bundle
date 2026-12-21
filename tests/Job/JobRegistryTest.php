@@ -32,6 +32,38 @@ class JobRegistryTest extends TestCase
         self::assertFalse((new JobRegistry([], ['app:x' => ['schedule' => '0 * * * *', 'manual' => false] + self::NONE]))->get('app:x')?->manual, 'a job of the project');
     }
 
+    public function testAnExcludedJobIsNoJobAtAll(): void
+    {
+        $other = ['name' => 'hgabka:nodes:cron', 'command' => 'hgabka:nodes:cron', 'schedule' => '0 * * * *'] + self::MARK;
+        $registry = new JobRegistry([self::MARK, $other], ['app:report' => ['schedule' => '0 6 * * 1'] + self::NONE], ['hgabka:links:check', 'app:report']);
+
+        self::assertSame(['hgabka:nodes:cron'], array_keys($registry->all()));
+        self::assertNull($registry->get('hgabka:links:check'));
+        self::assertNull($registry->match('hgabka:links:check', ['hgabka:links:check']), 'what the crontab runs is not recorded either');
+        self::assertSame([], $registry->unmatchedExclusions());
+    }
+
+    public function testTheExclusionWinsOverTheConfigurationOfTheJob(): void
+    {
+        $registry = new JobRegistry([self::MARK], ['hgabka:links:check' => ['enabled' => true, 'schedule' => '0 5 * * *'] + self::NONE], ['hgabka:links:check']);
+
+        self::assertSame([], $registry->all());
+    }
+
+    public function testAnExclusionThatMatchesNothingIsReported(): void
+    {
+        $registry = new JobRegistry([self::MARK], [], ['hgabka:links:chek', 'hgabka:links:check']);
+
+        self::assertSame(['hgabka:links:chek'], $registry->unmatchedExclusions());
+    }
+
+    public function testAnExcludedJobDoesNotCountAsADuplicate(): void
+    {
+        $registry = new JobRegistry([self::MARK, self::MARK], [], ['hgabka:links:check']);
+
+        self::assertSame([], $registry->all());
+    }
+
     public function testAJobOfTheProject(): void
     {
         self::assertSame('app:report', (new JobRegistry([], ['app:report' => ['schedule' => '0 6 * * 1'] + self::NONE]))->get('app:report')?->command);

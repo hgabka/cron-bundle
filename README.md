@@ -108,6 +108,7 @@ hgabka_cron:
         enabled: prod                  # always | prod | debug | never: mikor megy levél a hibákról (alapból éles módban)
         recipients: [hgabka@gmail.com] # kinek (alapból ez; üres lista: a logger-bundle címzettjei)
         exclude: []                    # ezekről a feladatokról nem szól
+    exclude: []          # ezek a feladatok nem is léteznek itt (lásd lent), pl. [hgabka:email:send-emails]
     jobs:
         hgabka:nodes:cron:
             schedule: '*/15 * * * *'   # másik ütemezés
@@ -212,6 +213,19 @@ A „Futtatás most" csak a deklarált feladatot indítja, a rögzített kapcsol
 - a kérés a feladat kikapcsolt állapotától függetlenül lefut, de **csak ha a runner sora a crontabban van**: ha nincs, a kérés sorban marad, és fél óra után „Feloldva" állapottal lezárul (nem indul el órákkal később);
 - ha a feladat éppen fut, a kérés megvárja a végét;
 - a sorban álló kérés a „Feloldás" gombbal (vagy `hgabka:cron:release`) visszavonható.
+
+### Feladat kihagyása (exclude)
+
+Ha egy bundle feladata a projektben felesleges (pl. a levélsor-feladatok, mert nincs levélsor), a `jobs` alatt `false`-szal csak kikapcsolható: nem fut, de **látszik a listában** „Kikapcsolva" állapotban. Ha egyáltalán nem akarod látni, az `exclude` listával a nyilvántartásból **kivehető**:
+
+```yaml
+hgabka_cron:
+    exclude:
+        - hgabka:email:send-emails
+        - hgabka:email:send-messages
+```
+
+A kihagyott feladat nem fut, nem látszik az adminban és a `hgabka:cron:status` kimenetében, nem riaszt, nem indítható kézzel, és a crontabból futtatott példánya sem rögzül. A nevek a listában látszó nevek (a parancs és az opciói, pl. `hgabka:links:check --external`). A kihagyás erősebb a `jobs` beállításánál (egy bekapcsolt és kihagyott feladat kihagyott). Egy névre, amelyhez nincs feladat (elírás, vagy a bundle nincs telepítve), a `hgabka:cron:status` figyelmeztet. A feladat korábbi futásai (az előzmények) megmaradnak az adatbázisban a megőrzési idő végéig.
 
 ## Kézzel futtatás tiltása
 

@@ -3,6 +3,7 @@
 namespace Hgabka\CronBundle\Command;
 
 use DateTimeImmutable;
+use Hgabka\CronBundle\Job\JobRegistry;
 use Hgabka\CronBundle\Job\JobStateResolver;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -16,8 +17,10 @@ class StatusCommand extends Command
 {
     use MissingTablesTrait;
 
-    public function __construct(private readonly JobStateResolver $states)
-    {
+    public function __construct(
+        private readonly JobStateResolver $states,
+        private readonly JobRegistry $registry,
+    ) {
         parent::__construct();
     }
 
@@ -48,6 +51,10 @@ class StatusCommand extends Command
                 null === $last ? '-' : $last->getStartedAt()->format('Y-m-d H:i') . ' (' . $last->getStatus() . ')',
                 $state->enabled && $state->available ? $state->nextRun->format('Y-m-d H:i') : '-',
             ];
+        }
+
+        foreach ($this->registry->unmatchedExclusions() as $name) {
+            $io->warning(sprintf('hgabka_cron.exclude lists "%s", which is no job (a typo, or the bundle of the job is not installed).', $name));
         }
 
         if ([] === $rows) {
