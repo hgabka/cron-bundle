@@ -14,6 +14,7 @@ use Hgabka\CronBundle\Repository\JobSettingStoreInterface;
 use Hgabka\CronBundle\Repository\RunStoreInterface;
 use Hgabka\CronBundle\Run\JobRunner;
 use Hgabka\CronBundle\Run\ProcessFactory;
+use Hgabka\CronBundle\Schedule\DueCalculator;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Lock\LockFactory;
@@ -39,6 +40,7 @@ return static function (ContainerConfigurator $container): void {
     ;
     $services->alias(JobRegistry::class, 'hgabka_cron.job_registry');
 
+    $services->set(DueCalculator::class)->args([param('hgabka_cron.timezone')]);
     $services->set(\Hgabka\CronBundle\Job\JobStateResolver::class);
     $services->set(ProcessFactory::class)
         ->args([param('hgabka_cron.console'), param('kernel.project_dir'), param('hgabka_cron.arguments')])

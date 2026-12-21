@@ -69,7 +69,7 @@ final readonly class JobAlert
         }
 
         if (self::OVERDUE === $this->kind && null !== $this->slot) {
-            $lines[] = 'It should have started at ' . $this->slot->format('Y-m-d H:i:s') . ' and did not.';
+            $lines[] = 'It should have started at ' . $this->slot->format('Y-m-d H:i:s T') . ' and did not.';
             $lines[] = 'Is the cron line of the runner there (hgabka:cron:run, every minute), and does it run?';
         }
 
