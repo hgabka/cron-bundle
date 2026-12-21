@@ -1,0 +1,2 @@
+{% extends '@SonataAdmin/CRUD/base_list_field.html.twig' %}
+{% block field %}{{ ('hg_cron.started_by.' ~ object.startedBy)|trans({}, 'messages') }}{% endblock %}

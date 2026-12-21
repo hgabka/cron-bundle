@@ -1,0 +1,2 @@
+{% extends '@SonataAdmin/CRUD/base_list_field.html.twig' %}
+{% block field %}{% set s = object.duration %}{{ s >= 60 ? (s // 60) ~ ' m ' ~ (s % 60) ~ ' s' : s ~ ' s' }}{% endblock %}

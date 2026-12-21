@@ -1,0 +1,104 @@
+<?php
+
+namespace Hgabka\CronBundle\Controller;
+
+use DateTimeImmutable;
+use Hgabka\CronBundle\Admin\CronRunAdmin;
+use Hgabka\CronBundle\Entity\CronRun;
+use Hgabka\CronBundle\Job\JobDefinition;
+use Hgabka\CronBundle\Job\JobRegistry;
+use Hgabka\CronBundle\Job\JobStateResolver;
+use Hgabka\CronBundle\Repository\JobSettingStoreInterface;
+use Hgabka\CronBundle\Repository\RunStoreInterface;
+use Sonata\AdminBundle\Controller\CRUDController;
+use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+
+/**
+ * @extends CRUDController<CronRun>
+ *
+ * @property CronRunAdmin $admin
+ */
+#[AutoconfigureTag('controller.service_arguments')]
+class CronRunAdminController extends CRUDController
+{
+    public const string TOKEN = 'hg_cron_job';
+
+    public function __construct(
+        private readonly JobRegistry $registry,
+        private readonly JobStateResolver $states,
+        private readonly JobSettingStoreInterface $settings,
+        private readonly RunStoreInterface $runs,
+    ) {
+    }
+
+    /**
+     * "Run now": the request is only recorded, and the runner starts the job in its next round (the cron line of the
+     * project, a minute at most). The web request starts no process: so the job runs with the PHP, the user and the
+     * environment of the other jobs, and does not depend on the web server.
+     */
+    public function runNowAction(Request $request): RedirectResponse
+    {
+        $job = $this->job($request, 'edit');
+        $state = $this->states->states(new DateTimeImmutable())[$job->name];
+
+        if (!$job->isAvailable()) {
+            $this->addFlash('sonata_flash_error', $this->trans('hg_cron.flash.unavailable'));
+        } elseif (null !== $state->running) {
+            $this->addFlash('sonata_flash_info', $this->trans('hg_cron.flash.running'));
+        } elseif ($state->queued) {
+            $this->addFlash('sonata_flash_info', $this->trans('hg_cron.flash.already_queued', ['%job%' => $job->name]));
+        } else {
+            $this->runs->begin(CronRun::queued($job->name, $job->commandLine(), new DateTimeImmutable()));
+            $this->addFlash('sonata_flash_success', $this->trans('hg_cron.flash.queued', ['%job%' => $job->name]));
+        }
+
+        return $this->backToList();
+    }
+
+    /** closes the runs of a job that are stuck as "running": its process is gone, and nothing else would close them yet */
+    public function releaseAction(Request $request): RedirectResponse
+    {
+        $job = $this->job($request, 'edit');
+        $closed = $this->runs->release($job->name, new DateTimeImmutable());
+
+        $this->addFlash($closed > 0 ? 'sonata_flash_success' : 'sonata_flash_info', $this->trans($closed > 0 ? 'hg_cron.flash.released' : 'hg_cron.flash.nothing_to_release', ['%job%' => $job->name]));
+
+        return $this->backToList();
+    }
+
+    /** turns a job on or off (back to what the configuration says when it is set to that) */
+    public function toggleAction(Request $request): RedirectResponse
+    {
+        $job = $this->job($request, 'edit');
+        $enabled = $this->states->enabled($job);
+
+        // the opposite of what is now; when that is what the configuration says, the override goes away
+        $this->settings->set($job->name, $enabled === $job->enabled ? !$enabled : null);
+        $this->addFlash('sonata_flash_success', $this->trans($enabled ? 'hg_cron.flash.disabled' : 'hg_cron.flash.enabled', ['%job%' => $job->name]));
+
+        return $this->backToList();
+    }
+
+    private function job(Request $request, string $permission): JobDefinition
+    {
+        $this->admin->checkAccess($permission);
+        if (!$this->isCsrfTokenValid(self::TOKEN, $request->request->getString('_token'))) {
+            throw new AccessDeniedException('Invalid CSRF token.');
+        }
+
+        $job = $this->registry->get($request->request->getString('job'));
+        if (null === $job) {
+            throw $this->createNotFoundException('No such job.');
+        }
+
+        return $job;
+    }
+
+    private function backToList(): RedirectResponse
+    {
+        return new RedirectResponse($this->admin->generateUrl('list'));
+    }
+}

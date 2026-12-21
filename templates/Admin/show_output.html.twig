@@ -1,0 +1,2 @@
+{% extends '@SonataAdmin/CRUD/base_show_field.html.twig' %}
+{% block field %}{% if value %}<pre style="max-height:30em;overflow:auto">{{ value }}</pre>{% else %}<span class="text-muted">{{ 'hg_cron.no_output'|trans({}, 'messages') }}</span>{% endif %}{% endblock %}

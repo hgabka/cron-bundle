@@ -1,0 +1,64 @@
+hg_cron:
+    group: Rendszer
+    admin:
+      label: Időzített feladatok
+    jobs: Feladatok
+    block:
+      run: Futás
+    history: Futások
+    no_jobs: Nincs időzített feladat.
+    no_output: Nincs rögzített kimenet (a crontabból vagy kézzel indított futásnál nem látszik).
+    by_admin: az adminban átállítva
+    label:
+      job: Feladat
+      schedule: Ütemezés
+      status: Állapot
+      last_run: Utolsó futás
+      next_run: Következő
+      started_at: Indulás
+      finished_at: Vége
+      duration: Időtartam
+      started_by: Indította
+      exit_code: Kilépési kód
+      command_line: Parancs
+      output: Kimenet
+    job_status:
+      ok: Rendben
+      failed: Hibás
+      overdue: Elmaradt
+      running: Fut
+      disabled: Kikapcsolva
+      unavailable: Nem elérhető
+      queued: Sorban áll
+      never: Még nem futott
+    run_status:
+      queued: Sorban áll
+      running: Fut
+      ok: Rendben
+      failed: Hibás
+      timeout: Időtúllépés
+      crashed: Összeomlott
+      released: Feloldva
+    started_by:
+      scheduled: Ütemezés
+      manual: Kézzel
+      external: Crontab
+    action:
+      run_now: Futtatás most
+      enable: Bekapcsolás
+      disable: Kikapcsolás
+      release: Feloldás
+    flash:
+      released: 'A(z) %job% beragadt futása le lett zárva.'
+      nothing_to_release: 'A(z) %job% nem fut, nincs mit feloldani.'
+      queued: 'A(z) %job% sorba állt: a runner a következő körben, legfeljebb egy percen belül elindítja.'
+      already_queued: 'A(z) %job% már sorban áll, a runner a következő körben elindítja.'
+      running: A feladat már fut.
+      unavailable: A feladathoz szükséges csomag nincs telepítve.
+      enabled: 'A(z) %job% be van kapcsolva.'
+      disabled: 'A(z) %job% ki van kapcsolva.'
+
+# Sonata (underscore label strategy)
+breadcrumb:
+    link_cron_run_list: Időzített feladatok
+    link_cron_run_show: Futás

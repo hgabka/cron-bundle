@@ -1,0 +1,65 @@
+{# builds on the list template of the project, so its layout is used #}
+{% extends admin.baseListTemplate %}
+
+{# the Sonata base gives no title (the base list of a project builds it from the breadcrumbs) #}
+{% block title %}{% if admin.baseListTemplate starts with '@SonataAdmin/' %}{{ 'hg_cron.admin.label'|trans({}, 'messages') }}{% else %}{{ parent() }}{% endif %}{% endblock %}
+{% block navbar_title %}{{ block('title') }}{% endblock %}
+
+{% block list_table %}
+    {% set states = admin.getJobStates() %}
+    {# the same column as the list of Sonata (col-xs-12), so the margins and the width are the same #}
+    <div class="col-xs-12 col-md-12">
+    <div class="box box-primary">
+        <div class="box-header"><h3 class="box-title">{{ 'hg_cron.jobs'|trans({}, 'messages') }}</h3></div>
+        <div class="box-body table-responsive no-padding">
+            <table class="table table-bordered table-striped sonata-ba-list">
+                <thead>
+                    <tr>
+                        <th>{{ 'hg_cron.label.job'|trans({}, 'messages') }}</th>
+                        <th>{{ 'hg_cron.label.schedule'|trans({}, 'messages') }}</th>
+                        <th>{{ 'hg_cron.label.status'|trans({}, 'messages') }}</th>
+                        <th>{{ 'hg_cron.label.last_run'|trans({}, 'messages') }}</th>
+                        <th>{{ 'hg_cron.label.next_run'|trans({}, 'messages') }}</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for state in states %}
+                    {% set class = {ok: 'success', failed: 'danger', overdue: 'danger', running: 'info', queued: 'info', disabled: 'default', unavailable: 'default', never: 'warning'}[state.status.value] %}
+                    <tr>
+                        <td><strong>{{ state.definition.name }}</strong>{% if state.definition.description %}<br><small class="text-muted">{{ state.definition.description|trans({}, 'messages') }}</small>{% endif %}</td>
+                        <td><code>{{ state.definition.schedule }}</code></td>
+                        <td><span class="label label-{{ class }}">{{ ('hg_cron.job_status.' ~ state.status.value)|trans({}, 'messages') }}</span>{% if state.overridden %} <small class="text-muted">({{ 'hg_cron.by_admin'|trans({}, 'messages') }})</small>{% endif %}</td>
+                        <td>{% if state.lastRun %}<a href="{{ admin.generateUrl('show', {id: state.lastRun.id}) }}">{{ state.lastRun.startedAt|date('Y-m-d H:i') }}</a>{% else %}-{% endif %}</td>
+                        <td>{% if state.enabled and state.available %}{{ state.nextRun|date('Y-m-d H:i') }}{% else %}-{% endif %}</td>
+                        <td class="text-right">
+                            {% if admin.hasAccess('edit') %}
+                                {% for route in ['run_now', 'release', 'toggle'] %}{% if (state.available or route == 'toggle') and (route != 'release' or state.running or state.queued) %}
+                                    <form method="post" action="{{ admin.generateUrl(route) }}" style="display:inline">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('hg_cron_job') }}">
+                                        <input type="hidden" name="job" value="{{ state.definition.name }}">
+                                        <button type="submit" class="btn btn-xs btn-default"{% if route == 'run_now' and (state.running or state.queued) %} disabled title="{{ 'hg_cron.flash.running'|trans({}, 'messages') }}"{% endif %}>
+                                            {% if route == 'run_now' %}<i class="fas fa-play" aria-hidden="true"></i> {{ 'hg_cron.action.run_now'|trans({}, 'messages') }}
+                                            {% elseif route == 'release' %}<i class="fas fa-unlock" aria-hidden="true"></i> {{ 'hg_cron.action.release'|trans({}, 'messages') }}
+                                            {% else %}{{ (state.enabled ? 'hg_cron.action.disable' : 'hg_cron.action.enable')|trans({}, 'messages') }}{% endif %}
+                                        </button>
+                                    </form>
+                                {% endif %}{% endfor %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6">{{ 'hg_cron.no_jobs'|trans({}, 'messages') }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    </div>
+    <div class="col-xs-12 col-md-12">
+        <div class="box" style="margin-bottom: 10px; border-top: 0;">
+            <div class="box-header"><h3 class="box-title">{{ 'hg_cron.history'|trans({}, 'messages') }}</h3></div>
+        </div>
+    </div>
+    {{ parent() }}
+{% endblock %}

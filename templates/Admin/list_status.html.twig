@@ -1,0 +1,2 @@
+{% extends '@SonataAdmin/CRUD/base_list_field.html.twig' %}
+{% block field %}{% set class = {ok: 'success', failed: 'danger', timeout: 'danger', crashed: 'danger', released: 'warning', running: 'info', queued: 'info'}[object.status]|default('default') %}<span class="label label-{{ class }}">{{ ('hg_cron.run_status.' ~ object.status)|trans({}, 'messages') }}</span>{% endblock %}

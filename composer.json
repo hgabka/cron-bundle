@@ -1,0 +1,132 @@
+{
+    "name": "hgabka/cron-bundle",
+    "type": "symfony-bundle",
+    "description": "Runs the scheduled commands of a project from one cron line, records the runs and shows them in the admin",
+    "keywords": [
+        "cron",
+        "scheduler",
+        "jobs",
+        "symfony"
+    ],
+    "homepage": "https://github.com/hgabka/cron-bundle",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Gabe",
+            "email": "hgabka@gmail.com",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "doctrine/doctrine-bundle": "^2.11|^3.0",
+        "doctrine/orm": "^3.0",
+        "dragonmantank/cron-expression": "^3.4",
+        "hgabka/utils-bundle": "^8.15.0",
+        "symfony/console": "^7.3|^8.0",
+        "symfony/framework-bundle": "^7.3|^8.0",
+        "symfony/lock": "^7.3|^8.0",
+        "symfony/process": "^7.3|^8.0",
+        "symfony/security-core": "^7.3|^8.0",
+        "symfony/security-csrf": "^7.3|^8.0"
+    },
+    "require-dev": {
+        "a2lix/translation-form-bundle": "^4.0",
+        "doctrine/doctrine-bundle": "^3.4",
+        "gedmo/doctrine-extensions": "^3.22",
+        "hgabka/acl-bundle": "^7.1|^8.0",
+        "knplabs/knp-menu": "^3.0",
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-doctrine": "^2.1",
+        "phpunit/phpunit": "^11.0|^12.0|^13.0",
+        "sonata-project/admin-bundle": "^4.0",
+        "sonata-project/doctrine-orm-admin-bundle": "^4.22",
+        "symfony/form": "^8.0",
+        "symfony/intl": "^8.0",
+        "symfony/security-acl": "^7.1|^8.0",
+        "symfony/translation": "^8.0",
+        "symfony/validator": "^8.0",
+        "twig/twig": "^3.0",
+        "symfony/yaml": "^7.3|^8.0"
+    },
+    "suggest": {
+        "sonata-project/admin-bundle": "For the Cron item of the admin menu and the layout of the admin pages"
+    },
+    "autoload": {
+        "psr-4": {
+            "Hgabka\\CronBundle\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Hgabka\\CronBundle\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-master": "8.10.x-dev",
+            "dev-v8": "8.10.x-dev"
+        }
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/logger-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/media-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/settings-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/utils-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/seo-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/doctrine-translatable.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/doctrine-translatable-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/email-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/simple-content-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/i18n-routing-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/acl-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/security-acl.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/pagepart-bundle.git"
+        },
+        {
+            "type": "vcs",
+            "url": "git@github.com:hgabka/node-bundle.git"
+        }
+    ]
+}

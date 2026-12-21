@@ -1,0 +1,64 @@
+hg_cron:
+    group: System
+    admin:
+      label: Scheduled jobs
+    jobs: Jobs
+    block:
+      run: Run
+    history: Runs
+    no_jobs: There are no scheduled jobs.
+    no_output: No output recorded (it is not seen for runs started by the crontab or by hand).
+    by_admin: changed in the admin
+    label:
+      job: Job
+      schedule: Schedule
+      status: Status
+      last_run: Last run
+      next_run: Next
+      started_at: Started
+      finished_at: Finished
+      duration: Duration
+      started_by: Started by
+      exit_code: Exit code
+      command_line: Command
+      output: Output
+    job_status:
+      ok: OK
+      failed: Failed
+      overdue: Overdue
+      running: Running
+      disabled: Off
+      unavailable: Unavailable
+      queued: Queued
+      never: Not run yet
+    run_status:
+      queued: Queued
+      running: Running
+      ok: OK
+      failed: Failed
+      timeout: Timed out
+      crashed: Crashed
+      released: Released
+    started_by:
+      scheduled: Schedule
+      manual: By hand
+      external: Crontab
+    action:
+      run_now: Run now
+      enable: Turn on
+      disable: Turn off
+      release: Release
+    flash:
+      released: 'The stuck run of %job% was closed.'
+      nothing_to_release: '%job% is not running, there is nothing to release.'
+      queued: '%job% is queued: the runner starts it in its next round, within a minute.'
+      already_queued: '%job% is queued already, the runner starts it in its next round.'
+      running: The job is running already.
+      unavailable: The package the job needs is not installed.
+      enabled: '%job% is on.'
+      disabled: '%job% is off.'
+
+# Sonata (underscore label strategy)
+breadcrumb:
+    link_cron_run_list: Scheduled jobs
+    link_cron_run_show: Run
