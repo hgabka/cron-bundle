@@ -5,6 +5,9 @@ namespace Hgabka\CronBundle\Job;
 use Cron\CronExpression;
 use LogicException;
 
+use function count;
+use function in_array;
+
 /**
  * The jobs of the project: what the commands are marked with (#[AsCronJob], collected when the container is built)
  * and what the project says in its configuration (another schedule, off, a job of its own).
@@ -19,7 +22,7 @@ class JobRegistry
 
     /**
      * @param list<array{name: string, command: string, options: string, schedule: string, timeout: int, enabled: bool, requires: null|string, description: null|string, source: string, manual?: bool}> $marked
-     * @param array<string, array{schedule: null|string, options: null|string, timeout: null|int, enabled: null|bool, command: null|string, description: null|string, manual?: null|bool}>                                    $configured
+     * @param array<string, array{schedule: null|string, options: null|string, timeout: null|int, enabled: null|bool, command: null|string, description: null|string, manual?: null|bool}>               $configured
      */
     public function __construct(
         private readonly array $marked = [],
@@ -92,16 +95,6 @@ class JobRegistry
         return array_values(array_diff($this->excluded, $this->matchedExclusions));
     }
 
-    private function isExcluded(string $name): bool
-    {
-        if (!\in_array($name, $this->excluded, true)) {
-            return false;
-        }
-        $this->matchedExclusions[] = $name;
-
-        return true;
-    }
-
     public function get(string $name): ?JobDefinition
     {
         return $this->all()[$name] ?? null;
@@ -128,12 +121,22 @@ class JobRegistry
                 continue;
             }
 
-            if (\count($needed) > $bestCount) {
+            if (count($needed) > $bestCount) {
                 $best = $job;
-                $bestCount = \count($needed);
+                $bestCount = count($needed);
             }
         }
 
         return $best;
+    }
+
+    private function isExcluded(string $name): bool
+    {
+        if (!in_array($name, $this->excluded, true)) {
+            return false;
+        }
+        $this->matchedExclusions[] = $name;
+
+        return true;
     }
 }

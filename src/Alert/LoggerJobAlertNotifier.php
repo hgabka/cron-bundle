@@ -4,6 +4,9 @@ namespace Hgabka\CronBundle\Alert;
 
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
 
+use const ENT_QUOTES;
+use const ENT_SUBSTITUTE;
+
 /**
  * The notice goes by the mail of the logger bundle: its sender, return path and format. Who gets it, and whether it is
  * sent at all, is the setting of the cron bundle: the switch of the logger (mails.enabled) is not looked at.

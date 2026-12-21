@@ -10,6 +10,8 @@ use Hgabka\CronBundle\Repository\AlertStoreInterface;
 use Hgabka\CronBundle\Schedule\DueCalculator;
 use Throwable;
 
+use function in_array;
+
 /**
  * Tells the operators when a job goes wrong, once: when the trouble begins, not every minute while it lasts. The job
  * is forgotten when it is well again, so the next trouble is told again. A run that was released by hand is not a
@@ -45,14 +47,14 @@ class AlertChecker
         $sent = [];
 
         foreach ($states as $name => $state) {
-            if (\in_array($name, $this->exclude, true)) {
+            if (in_array($name, $this->exclude, true)) {
                 continue;
             }
 
             $alert = $this->alertFor($state, $now);
             if (null === $alert) {
                 // well again (or off): the next trouble is news. While it runs or waits, nothing is known yet.
-                if (isset($told[$name]) && \in_array($state->status, [JobStatus::Ok, JobStatus::Disabled, JobStatus::Unavailable], true)) {
+                if (isset($told[$name]) && in_array($state->status, [JobStatus::Ok, JobStatus::Disabled, JobStatus::Unavailable], true)) {
                     $this->store->clear($name);
                 }
 
@@ -91,7 +93,7 @@ class AlertChecker
         }
 
         if (JobStatus::Failed === $state->status && null !== $state->lastRun
-            && \in_array($state->lastRun->getStatus(), [CronRun::STATUS_FAILED, CronRun::STATUS_TIMEOUT, CronRun::STATUS_CRASHED], true)) {
+            && in_array($state->lastRun->getStatus(), [CronRun::STATUS_FAILED, CronRun::STATUS_TIMEOUT, CronRun::STATUS_CRASHED], true)) {
             return new JobAlert($state->definition, $state->lastRun->getStatus(), $state->lastRun);
         }
 

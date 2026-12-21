@@ -44,6 +44,19 @@ class CronRun
     #[ORM\Column]
     private ?int $id = null;
 
+    #[ORM\Column(length: 12)]
+    private string $status = self::STATUS_RUNNING;
+
+    #[ORM\Column(name: 'finished_at', type: 'datetime_immutable', nullable: true)]
+    private ?DateTimeImmutable $finishedAt = null;
+
+    #[ORM\Column(name: 'exit_code', type: 'smallint', nullable: true)]
+    private ?int $exitCode = null;
+
+    /** the end of what the job wrote (only of the runs the runner started) */
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $output = null;
+
     public function __construct(
         #[ORM\Column(length: 191)]
         private string $job,
@@ -57,19 +70,6 @@ class CronRun
         private ?int $pid = null,
     ) {
     }
-
-    #[ORM\Column(length: 12)]
-    private string $status = self::STATUS_RUNNING;
-
-    #[ORM\Column(name: 'finished_at', type: 'datetime_immutable', nullable: true)]
-    private ?DateTimeImmutable $finishedAt = null;
-
-    #[ORM\Column(name: 'exit_code', type: 'smallint', nullable: true)]
-    private ?int $exitCode = null;
-
-    /** the end of what the job wrote (only of the runs the runner started) */
-    #[ORM\Column(type: 'text', nullable: true)]
-    private ?string $output = null;
 
     /** a request to run the job now, which the runner takes in its next round */
     public static function queued(string $job, string $commandLine, DateTimeImmutable $at): self
