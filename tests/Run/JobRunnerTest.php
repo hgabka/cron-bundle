@@ -3,7 +3,10 @@
 namespace Hgabka\CronBundle\Tests\Run;
 
 use DateTimeImmutable;
+use Hgabka\CronBundle\Alert\AlertChecker;
 use Hgabka\CronBundle\Entity\CronRun;
+use Hgabka\CronBundle\Repository\DoctrineAlertStore;
+use Hgabka\CronBundle\Tests\Support\RecordingNotifier;
 use Hgabka\CronBundle\Job\JobRegistry;
 use Hgabka\CronBundle\Job\JobStateResolver;
 use Hgabka\CronBundle\Repository\DoctrineJobSettingStore;
@@ -35,11 +38,11 @@ class JobRunnerTest extends OrmTestCase
     /**
      * @param array<string, array<string, mixed>> $jobs name => settings (command is the name)
      */
-    private function runner(array $jobs, int $outputLimit = 8192): JobRunner
+    private function runner(array $jobs, int $outputLimit = 8192, ?AlertChecker $alerts = null): JobRunner
     {
         $configured = [];
         foreach ($jobs as $name => $job) {
-            $configured[$name] = $job + ['schedule' => '* * * * *', 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null];
+            $configured[$name] = $job + ['schedule' => '* * * * *', 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null, 'manual' => null];
         }
         $due = new DueCalculator();
 
@@ -50,6 +53,8 @@ class JobRunnerTest extends OrmTestCase
             new ProcessFactory(__DIR__ . '/../Fixtures/console.php', __DIR__, [], PHP_BINARY),
             $this->locks,
             $outputLimit,
+            30,
+            $alerts,
         );
     }
 
@@ -191,6 +196,17 @@ class JobRunnerTest extends OrmTestCase
         self::assertSame([], $this->runs->queued());
     }
 
+    public function testARequestForAJobThatMayNotBeRunByHandIsClosed(): void
+    {
+        $request = $this->request('ok');
+
+        $results = $this->runner(['ok' => ['schedule' => '0 0 1 1 *', 'manual' => false]])->runDue(new DateTimeImmutable());
+
+        self::assertCount(0, $results);
+        self::assertSame(CronRun::STATUS_RELEASED, $request->getStatus(), 'not a failure: nobody is alerted');
+        self::assertSame([], $this->runs->queued());
+    }
+
     public function testARequestThatNobodyTookIsClosedAfterAWhile(): void
     {
         $old = $this->request('ok', '-2 hours');
@@ -202,6 +218,31 @@ class JobRunnerTest extends OrmTestCase
         self::assertCount(0, $results);
         self::assertSame(CronRun::STATUS_RELEASED, $this->runs->history('ok')[0]->getStatus());
         self::assertSame($old->getId(), $this->runs->history('ok')[0]->getId());
+    }
+
+    public function testAFailingJobIsToldToTheOperatorsOnce(): void
+    {
+        $notifier = new RecordingNotifier();
+        $alerts = new AlertChecker(new DoctrineAlertStore($this->em), $notifier, new DueCalculator());
+        $runner = $this->runner(['fail' => []], 8192, $alerts);
+
+        $runner->runDue(new DateTimeImmutable());
+        self::assertSame(['failed'], $notifier->kinds());
+        self::assertSame(3, $notifier->sent[0]->run?->getExitCode());
+
+        // a later round: the job is not due again, and it is the same trouble
+        $runner->runDue(new DateTimeImmutable());
+        self::assertCount(1, $notifier->sent);
+    }
+
+    public function testAJobThatIsWellIsNotToldAbout(): void
+    {
+        $notifier = new RecordingNotifier();
+        $runner = $this->runner(['ok' => []], 8192, new AlertChecker(new DoctrineAlertStore($this->em), $notifier, new DueCalculator()));
+
+        $runner->runDue(new DateTimeImmutable());
+
+        self::assertSame([], $notifier->sent);
     }
 
     public function testTwoStartsOfTheSameJobDoNotOverlap(): void

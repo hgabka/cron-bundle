@@ -53,6 +53,7 @@ hg_cron:
       nothing_to_release: 'A(z) %job% nem fut, nincs mit feloldani.'
       queued: 'A(z) %job% sorba állt: a runner a következő körben, legfeljebb egy percen belül elindítja.'
       already_queued: 'A(z) %job% már sorban áll, a runner a következő körben elindítja.'
+      manual_forbidden: 'A(z) %job% kézzel nem futtatható.'
       running: A feladat már fut.
       unavailable: A feladathoz szükséges csomag nincs telepítve.
       enabled: 'A(z) %job% be van kapcsolva.'

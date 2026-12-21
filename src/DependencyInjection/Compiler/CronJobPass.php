@@ -48,6 +48,7 @@ class CronJobPass implements CompilerPassInterface
                     'requires' => $mark->requires,
                     'description' => $mark->description,
                     'source' => $class,
+                    'manual' => $mark->manual,
                 ];
             }
         }

@@ -5,6 +5,7 @@ Az időzített parancsok egyetlen cron-sorból. A projekt crontabjába egy sor k
 - A feladatot a parancs jelöli meg az `#[AsCronJob]` attribútummal, vagy a projekt YAML-ja adja meg
 - Feladatonként külön folyamat, párhuzamosan, időkorláttal és zárral (egy feladat nem fut egyszerre két példányban)
 - Rögzítés: indulás, vég, kilépési kód, a kimenet vége, ki indította (ütemezés, kézzel, crontab)
+- Értesítés levélben, ha egy feladat hibázik, időtúllépéses, összeomlik vagy elmarad (egyszer, a hiba kezdetén)
 - Sonata admin: a feladatok állapota (rendben, hibás, **elmaradt**, sorban áll, fut, kikapcsolva), előzmények, „Futtatás most", be- és kikapcsolás
 - A meglévő crontab-sorokat nem kell átírni: az is rögzítődik, és a runner nem indítja el még egyszer, amit a crontab az időszeletében már elindított
 
@@ -14,7 +15,7 @@ Az időzített parancsok egyetlen cron-sorból. A projekt crontabjába egy sor k
 composer require hgabka/cron-bundle
 ```
 
-A bundle a `config/bundles.php`-ba kerül (`Hgabka\CronBundle\HgabkaCronBundle`), a Doctrine mappinget magától regisztrálja. Utána migráció a `hg_cron_run` és `hg_cron_job_setting` táblákra:
+A bundle a `config/bundles.php`-ba kerül (`Hgabka\CronBundle\HgabkaCronBundle`), a Doctrine mappinget magától regisztrálja. Utána migráció a `hg_cron_run`, `hg_cron_job_setting` és `hg_cron_job_alert` táblákra:
 
 ```bash
 bin/console doctrine:migrations:diff
@@ -25,7 +26,7 @@ A migráció **a cron-sor előtt** fusson le (a deploy része legyen). Amíg a t
 
 Végül a cron beállítása, lásd a következő szakaszt.
 
-Szükséges: `hgabka/utils-bundle` (8.15-től, az `#[AsCronJob]` attribútum itt él), Doctrine ORM, `symfony/lock`, `symfony/process`. Az admin Sonata-t igényel.
+Szükséges: `hgabka/utils-bundle` (8.16-tól, az `#[AsCronJob]` attribútum itt él); a hiba-értesítéshez `hgabka/logger-bundle` 8.11-től, Doctrine ORM, `symfony/lock`, `symfony/process`. Az admin Sonata-t igényel.
 
 ## Mit kell cronra tenni
 
@@ -92,7 +93,7 @@ use Hgabka\UtilsBundle\Attribute\AsCronJob;
 class ReportCommand extends Command
 ```
 
-Az attribútum paraméterei: `schedule` (cron-kifejezés, kötelező), `options` (a parancs kapcsolói, pl. `--external`), `name` (a feladat neve; alapból a parancs és a kapcsolói), `timeout` (másodperc, alapból 3600), `enabled`, `requires` (egy osztály, amely nélkül a feladat nem elérhető), `description` (az admin listában látszik; fordítási kulcs is lehet a `messages` doménben, ekkor lefordítva jelenik meg, egyébként a szöveg magát mutatja).
+Az attribútum paraméterei: `schedule` (cron-kifejezés, kötelező), `options` (a parancs kapcsolói, pl. `--external`), `name` (a feladat neve; alapból a parancs és a kapcsolói), `timeout` (másodperc, alapból 3600), `enabled`, `requires` (egy osztály, amely nélkül a feladat nem elérhető), `manual` (alapból `true`; `false`: a feladat kézzel nem futtatható, lásd lent), `description` (az admin listában látszik; fordítási kulcs is lehet a `messages` doménben, ekkor lefordítva jelenik meg, egyébként a szöveg magát mutatja).
 
 ### Konfiguráció
 
@@ -102,6 +103,10 @@ hgabka_cron:
     arguments: []        # minden feladat parancssorához; üres: --env=<környezet> és --no-debug (ha nincs debug)
     output_limit: 8192   # a kimenet végéből ennyi bájtot őriz meg
     retention_days: 30   # ennél régebbi futások törlődnek
+    notify:
+        enabled: prod                  # always | prod | debug | never: mikor megy levél a hibákról (alapból éles módban)
+        recipients: [hgabka@gmail.com] # kinek (alapból ez; üres lista: a logger-bundle címzettjei)
+        exclude: []                    # ezekről a feladatokról nem szól
     jobs:
         hgabka:nodes:cron:
             schedule: '*/15 * * * *'   # másik ütemezés
@@ -113,6 +118,8 @@ hgabka_cron:
             options: '--days=30'
             timeout: 600
             description: Takarítás
+        app:invoicing:
+            manual: false              # kézzel nem futtatható
 ```
 
 A rétegek sorrendje: a parancs jelölése, rá a YAML, rá az adminban beállított be- és kikapcsolás (az utóbbi az adatbázisban él, és a YAML-t is felülírja; az admin „visszaállít" gombja nincs, a kapcsoló újra átbillentése a YAML állapotára törli a felülírást).
@@ -193,6 +200,34 @@ A „Futtatás most" csak a deklarált feladatot indítja, a rögzített kapcsol
 - a kérés a feladat kikapcsolt állapotától függetlenül lefut, de **csak ha a runner sora a crontabban van**: ha nincs, a kérés sorban marad, és fél óra után „Feloldva" állapottal lezárul (nem indul el órákkal később);
 - ha a feladat éppen fut, a kérés megvárja a végét;
 - a sorban álló kérés a „Feloldás" gombbal (vagy `hgabka:cron:release`) visszavonható.
+
+## Kézzel futtatás tiltása
+
+Van feladat, amely nem futhat az idején kívül (pl. a havi számlázás). Ennek `manual: false` adható az attribútumon, vagy a projekt konfigjában:
+
+```php
+#[AsCronJob(schedule: '0 5 1 * *', manual: false)]
+```
+
+```yaml
+hgabka_cron:
+    jobs:
+        app:invoicing: { manual: false }   # a konfiguráció az attribútumot is felülírja (true: engedi)
+```
+
+Ilyen feladatnál az admin nem kínál „Futtatás most" gombot (és a kérést a vezérlő is elutasítja), a `hgabka:cron:run --job` pedig megtagadja, hacsak nem adod meg a `--force` kapcsolót (a terminálnál ülő üzemeltető tudatos döntésére). Egy korábban sorba állított kérést, amelynek a feladata azóta tiltott lett, a runner „Feloldva" állapottal zár le (nem hiba, nem riaszt). Az ütemezett futást ez nem érinti.
+
+## Értesítés a hibáról
+
+Ha egy feladat hibával ér véget (nem nulla kilépési kód), túllépi az időkorlátját, összeomlik, vagy nem indul el az idején („Elmaradt"), a bundle **egyszer** levelet küld az üzemeltetésnek: amikor a baj kezdődik, nem percenként, amíg tart. Ha a feladat újra rendben fut, a bundle elfelejti, így a következő hibáról megint szól. Egy kézzel „Feloldott" futás nem hiba. A levél leírja a feladatot, az ütemezést, a futás számát, idejét és kilépési kódját, de **a feladat kimenetét nem**, mert az személyes adatot is tartalmazhat: azt az admin mutatja.
+
+A levélküldést a `hgabka/logger-bundle` végzi (feladó, return-path, formátum), ezért a levélhez az kell (8.11.0-tól); nélküle nem megy értesítés. A **kapcsoló és a címzett viszont a cron-bundle beállítása**, nem függ a logger `mails.enabled` kapcsolójától:
+
+- `hgabka_cron.notify.enabled`: `always`, `prod` (alapból: éles módban, `debug` nélkül), `debug` vagy `never`;
+- `hgabka_cron.notify.recipients`: alapból `hgabka@gmail.com`; egy saját lista (`[ops@example.com, noc@example.com]`) ezt váltja; egy üres lista a logger-bundle címzettjeit használja;
+- `hgabka_cron.notify.exclude`: a felsorolt feladatokról nem szól.
+
+Ha a runner (a cron-sor) egyáltalán nem fut, nem tud levelet küldeni, ezt csak kívülről lehet figyelni (`hgabka:cron:status --problems`).
 
 ## Kimenet és adatvédelem
 

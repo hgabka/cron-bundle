@@ -44,7 +44,9 @@ class CronRunAdminController extends CRUDController
         $job = $this->job($request, 'edit');
         $state = $this->states->states(new DateTimeImmutable())[$job->name];
 
-        if (!$job->isAvailable()) {
+        if (!$job->manual) {
+            $this->addFlash('sonata_flash_error', $this->trans('hg_cron.flash.manual_forbidden', ['%job%' => $job->name]));
+        } elseif (!$job->isAvailable()) {
             $this->addFlash('sonata_flash_error', $this->trans('hg_cron.flash.unavailable'));
         } elseif (null !== $state->running) {
             $this->addFlash('sonata_flash_info', $this->trans('hg_cron.flash.running'));

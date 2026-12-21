@@ -21,7 +21,7 @@ trait MissingTablesTrait
             return $run();
         } catch (TableNotFoundException) {
             $io->error([
-                'The tables of the cron bundle are missing (hg_cron_run, hg_cron_job_setting).',
+                'The tables of the cron bundle are missing (hg_cron_run, hg_cron_job_setting, hg_cron_job_alert).',
                 'Make and run the migration: bin/console doctrine:migrations:diff, then doctrine:migrations:migrate.',
             ]);
 

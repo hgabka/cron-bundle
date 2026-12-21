@@ -36,7 +36,30 @@ class HgabkaCronBundle extends AbstractBundle
                     ->defaultValue(30)
                     ->min(1)
                 ->end()
+                ->arrayNode('notify')
+                    ->info('Telling the operators when a job fails, times out, crashes or is overdue (once, when the trouble begins). It goes by the mail of the logger bundle.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->enumNode('enabled')
+                            ->info('When the notices are sent: always, prod (the debug mode is off), debug or never. Like the mails of the logger bundle, but its switch is not looked at. Without the logger bundle nothing is sent.')
+                            ->values(['always', 'prod', 'debug', 'never'])
+                            ->defaultValue('prod')
+                        ->end()
+                        ->arrayNode('recipients')
+                            ->info('Who gets the notices; an empty list: the recipients of the logger bundle (its notifier.mails.recipients)')
+                            ->scalarPrototype()->end()
+                            ->defaultValue(['hgabka@gmail.com'])
+                        ->end()
+                        ->arrayNode('exclude')
+                            ->info('Names of the jobs that are not told about')
+                            ->scalarPrototype()->end()
+                            ->defaultValue([])
+                        ->end()
+                    ->end()
+                ->end()
                 ->arrayNode('jobs')
+                    // the names of the jobs are commands and options ("hgabka:email:send-emails"): a dash in a key stays a dash
+                    ->normalizeKeys(false)
                     ->info('Another schedule, off or on, or a job of the project: name => settings. The name of a job is its command and options unless the mark gave another.')
                     ->useAttributeAsKey('name')
                     ->arrayPrototype()
@@ -52,6 +75,7 @@ class HgabkaCronBundle extends AbstractBundle
                             ->integerNode('timeout')->defaultNull()->min(1)->end()
                             ->booleanNode('enabled')->defaultNull()->end()
                             ->scalarNode('description')->defaultNull()->end()
+                            ->booleanNode('manual')->info('false: the job may not be run by hand ("run now", hgabka:cron:run --job without --force)')->defaultNull()->end()
                         ->end()
                     ->end()
                     ->defaultValue([])
@@ -79,9 +103,22 @@ class HgabkaCronBundle extends AbstractBundle
             ->set('hgabka_cron.output_limit', $config['output_limit'])
             ->set('hgabka_cron.retention_days', $config['retention_days'])
             ->set('hgabka_cron.jobs', $config['jobs'])
+            ->set('hgabka_cron.notify.enabled', self::notifyEnabled($config['notify']['enabled'], (bool) $builder->getParameter('kernel.debug')))
+            ->set('hgabka_cron.notify.recipients', $config['notify']['recipients'])
+            ->set('hgabka_cron.notify.exclude', $config['notify']['exclude'])
         ;
 
         $container->import('../config/services.php');
+    }
+
+    private static function notifyEnabled(string $when, bool $debug): bool
+    {
+        return match ($when) {
+            'always' => true,
+            'prod' => !$debug,
+            'debug' => $debug,
+            default => false,
+        };
     }
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void

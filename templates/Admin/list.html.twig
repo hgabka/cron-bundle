@@ -34,7 +34,7 @@
                         <td>{% if state.enabled and state.available %}{{ state.nextRun|date('Y-m-d H:i') }}{% else %}-{% endif %}</td>
                         <td class="text-right">
                             {% if admin.hasAccess('edit') %}
-                                {% for route in ['run_now', 'release', 'toggle'] %}{% if (state.available or route == 'toggle') and (route != 'release' or state.running or state.queued) %}
+                                {% for route in ['run_now', 'release', 'toggle'] %}{% if (state.available or route == 'toggle') and (route != 'release' or state.running or state.queued) and (route != 'run_now' or state.definition.manual) %}
                                     <form method="post" action="{{ admin.generateUrl(route) }}" style="display:inline">
                                         <input type="hidden" name="_token" value="{{ csrf_token('hg_cron_job') }}">
                                         <input type="hidden" name="job" value="{{ state.definition.name }}">

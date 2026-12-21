@@ -16,6 +16,7 @@ final readonly class JobDefinition
      * @param string      $options  added to the command line
      * @param null|string $requires a class the job needs: without it the job is not available
      * @param string      $source   where it was declared: the class of the command, or "config"
+     * @param bool        $manual   whether it may be run by hand
      */
     public function __construct(
         public string $name,
@@ -27,6 +28,8 @@ final readonly class JobDefinition
         public ?string $requires = null,
         public ?string $description = null,
         public string $source = 'config',
+        /** whether it may be run by hand ("run now", hgabka:cron:run --job) */
+        public bool $manual = true,
     ) {
         if (1 !== preg_match('/^[A-Za-z0-9][A-Za-z0-9:_\-\.]*$/', $command)) {
             throw new InvalidArgumentException(sprintf('"%s" is not the name of a console command.', $command));
@@ -57,7 +60,7 @@ final readonly class JobDefinition
         return null === $this->requires || class_exists($this->requires) || interface_exists($this->requires);
     }
 
-    public function with(?string $schedule = null, ?string $options = null, ?int $timeout = null, ?bool $enabled = null, ?string $description = null): self
+    public function with(?string $schedule = null, ?string $options = null, ?int $timeout = null, ?bool $enabled = null, ?string $description = null, ?bool $manual = null): self
     {
         return new self(
             $this->name,
@@ -69,6 +72,7 @@ final readonly class JobDefinition
             $this->requires,
             $description ?? $this->description,
             $this->source,
+            $manual ?? $this->manual,
         );
     }
 }
