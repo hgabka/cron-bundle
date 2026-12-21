@@ -14,6 +14,9 @@ class JobRegistry
     /** @var null|array<string, JobDefinition> */
     private ?array $jobs = null;
 
+    /** @var list<string> */
+    private array $matchedExclusions = [];
+
     /**
      * @param list<array{name: string, command: string, options: string, schedule: string, timeout: int, enabled: bool, requires: null|string, description: null|string, source: string, manual?: bool}> $marked
      * @param array<string, array{schedule: null|string, options: null|string, timeout: null|int, enabled: null|bool, command: null|string, description: null|string, manual?: null|bool}>                                    $configured
@@ -21,6 +24,8 @@ class JobRegistry
     public function __construct(
         private readonly array $marked = [],
         private readonly array $configured = [],
+        /** @var list<string> the names of the jobs that are not jobs here at all (not listed, not run, not told about) */
+        private readonly array $excluded = [],
     ) {
     }
 
@@ -34,7 +39,11 @@ class JobRegistry
         }
 
         $jobs = [];
+        $this->matchedExclusions = [];
         foreach ($this->marked as $mark) {
+            if ($this->isExcluded($mark['name'])) {
+                continue;
+            }
             if (isset($jobs[$mark['name']])) {
                 throw new LogicException(sprintf('The cron job "%s" is declared twice (%s and %s): give one of them a name.', $mark['name'], $jobs[$mark['name']]->source, $mark['source']));
             }
@@ -42,6 +51,10 @@ class JobRegistry
         }
 
         foreach ($this->configured as $name => $config) {
+            // the exclusion wins over the configuration of the job (a job that is turned on and excluded is excluded)
+            if ($this->isExcluded((string) $name)) {
+                continue;
+            }
             if (isset($jobs[$name])) {
                 $jobs[$name] = $jobs[$name]->with($config['schedule'], $config['options'], $config['timeout'], $config['enabled'], $config['description'], $config['manual'] ?? null);
 
@@ -65,6 +78,28 @@ class JobRegistry
         ksort($jobs);
 
         return $this->jobs = $jobs;
+    }
+
+    /**
+     * The names in the exclusion list that no job has: a typo, or the bundle of the job is not installed.
+     *
+     * @return list<string>
+     */
+    public function unmatchedExclusions(): array
+    {
+        $this->all();
+
+        return array_values(array_diff($this->excluded, $this->matchedExclusions));
+    }
+
+    private function isExcluded(string $name): bool
+    {
+        if (!\in_array($name, $this->excluded, true)) {
+            return false;
+        }
+        $this->matchedExclusions[] = $name;
+
+        return true;
     }
 
     public function get(string $name): ?JobDefinition

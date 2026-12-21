@@ -80,4 +80,10 @@ class ConfigurationTest extends TestCase
 
         $this->load(['timezone' => 'Mars/Olympus']);
     }
+
+    public function testTheExclusionListIsEmptyUnlessSaid(): void
+    {
+        self::assertSame([], $this->load([])->getParameter('hgabka_cron.exclude'));
+        self::assertSame(['hgabka:email:send-emails', 'hgabka:links:check --external'], $this->load(['exclude' => ['hgabka:email:send-emails', 'hgabka:links:check --external']])->getParameter('hgabka_cron.exclude'));
+    }
 }
