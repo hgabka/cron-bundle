@@ -53,6 +53,7 @@ hg_cron:
       nothing_to_release: '%job% is not running, there is nothing to release.'
       queued: '%job% is queued: the runner starts it in its next round, within a minute.'
       already_queued: '%job% is queued already, the runner starts it in its next round.'
+      manual_forbidden: '%job% may not be run by hand.'
       running: The job is running already.
       unavailable: The package the job needs is not installed.
       enabled: '%job% is on.'

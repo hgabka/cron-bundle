@@ -20,6 +20,18 @@ class JobRegistryTest extends TestCase
         self::assertFalse($job->enabled);
     }
 
+    public function testAJobMayBeRunByHandUnlessTheMarkOrTheConfigurationSaysNot(): void
+    {
+        $forbidden = ['name' => 'invoicing', 'command' => 'app:invoicing', 'schedule' => '0 5 1 * *', 'manual' => false] + self::MARK;
+        $registry = new JobRegistry([self::MARK, $forbidden], ['hgabka:links:check' => ['manual' => false] + self::NONE, 'invoicing' => ['manual' => true] + self::NONE]);
+
+        self::assertFalse($registry->get('hgabka:links:check')?->manual, 'the configuration forbids it');
+        self::assertTrue($registry->get('invoicing')?->manual, 'the configuration allows it');
+        self::assertTrue((new JobRegistry([self::MARK]))->get('hgabka:links:check')?->manual, 'allowed by default');
+        self::assertFalse((new JobRegistry([$forbidden]))->get('invoicing')?->manual, 'the mark forbids it');
+        self::assertFalse((new JobRegistry([], ['app:x' => ['schedule' => '0 * * * *', 'manual' => false] + self::NONE]))->get('app:x')?->manual, 'a job of the project');
+    }
+
     public function testAJobOfTheProject(): void
     {
         self::assertSame('app:report', (new JobRegistry([], ['app:report' => ['schedule' => '0 6 * * 1'] + self::NONE]))->get('app:report')?->command);

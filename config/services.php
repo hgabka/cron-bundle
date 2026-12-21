@@ -1,13 +1,20 @@
 <?php
 
 use Hgabka\CronBundle\Admin\CronRunAdmin;
+use Hgabka\CronBundle\Alert\AlertChecker;
+use Hgabka\CronBundle\Alert\JobAlertNotifierInterface;
+use Hgabka\CronBundle\Alert\LoggerJobAlertNotifier;
+use Hgabka\CronBundle\Alert\NullJobAlertNotifier;
 use Hgabka\CronBundle\Job\JobRegistry;
+use Hgabka\CronBundle\Repository\AlertStoreInterface;
+use Hgabka\CronBundle\Repository\DoctrineAlertStore;
 use Hgabka\CronBundle\Repository\DoctrineJobSettingStore;
 use Hgabka\CronBundle\Repository\DoctrineRunStore;
 use Hgabka\CronBundle\Repository\JobSettingStoreInterface;
 use Hgabka\CronBundle\Repository\RunStoreInterface;
 use Hgabka\CronBundle\Run\JobRunner;
 use Hgabka\CronBundle\Run\ProcessFactory;
+use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
@@ -23,7 +30,7 @@ return static function (ContainerConfigurator $container): void {
     ;
 
     $services->load('Hgabka\\CronBundle\\', '../src/')
-        ->exclude('../src/{Admin,DependencyInjection,Entity,Job,Run,HgabkaCronBundle.php}')
+        ->exclude('../src/{Admin,Alert,DependencyInjection,Entity,Job,Run,HgabkaCronBundle.php}')
     ;
 
     // the marks of the commands are filled in by the CronJobPass
@@ -43,14 +50,30 @@ return static function (ContainerConfigurator $container): void {
     ;
     $services->set('hgabka_cron.lock_store', FlockStore::class);
 
+    // the notice about a job in trouble: by the mail of the logger bundle, when it is there
+    if (class_exists(ExceptionNotifier::class)) {
+        $services->set(LoggerJobAlertNotifier::class)->args([service(ExceptionNotifier::class), param('hgabka_cron.notify.recipients')]);
+        $services->alias(JobAlertNotifierInterface::class, LoggerJobAlertNotifier::class);
+    } else {
+        $services->set(NullJobAlertNotifier::class);
+        $services->alias(JobAlertNotifierInterface::class, NullJobAlertNotifier::class);
+    }
+    $services->set(AlertChecker::class)
+        ->arg('$enabled', param('hgabka_cron.notify.enabled'))
+        ->arg('$exclude', param('hgabka_cron.notify.exclude'))
+    ;
+
     $services->set(JobRunner::class)
         ->arg('$locks', service('hgabka_cron.lock_factory'))
+        ->arg('$alerts', service(AlertChecker::class))
         ->arg('$outputLimit', param('hgabka_cron.output_limit'))
         ->arg('$retentionDays', param('hgabka_cron.retention_days'))
     ;
 
     $services->set(DoctrineRunStore::class);
     $services->alias(RunStoreInterface::class, DoctrineRunStore::class);
+    $services->set(DoctrineAlertStore::class);
+    $services->alias(AlertStoreInterface::class, DoctrineAlertStore::class);
     $services->set(DoctrineJobSettingStore::class);
     $services->alias(JobSettingStoreInterface::class, DoctrineJobSettingStore::class);
 

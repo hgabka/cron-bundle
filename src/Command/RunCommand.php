@@ -27,6 +27,7 @@ class RunCommand extends Command
     protected function configure(): void
     {
         $this->addOption('job', null, InputOption::VALUE_REQUIRED, 'Runs this one job now, whatever its schedule (and whether it is on)');
+        $this->addOption('force', null, InputOption::VALUE_NONE, 'With --job: also a job that may not be run by hand');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -47,6 +48,11 @@ class RunCommand extends Command
                 $io->error(sprintf('There is no job "%s". See hgabka:cron:status.', $name));
 
                 return Command::INVALID;
+            }
+            if (!$job->manual && !$input->getOption('force')) {
+                $io->error(sprintf('The job "%s" may not be run by hand. Run it with --force if you must.', $name));
+
+                return Command::FAILURE;
             }
             if (!$job->isAvailable()) {
                 $io->error(sprintf('The job "%s" needs %s, which is not installed.', $name, $job->requires));

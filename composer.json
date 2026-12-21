@@ -22,7 +22,7 @@
         "doctrine/doctrine-bundle": "^2.11|^3.0",
         "doctrine/orm": "^3.0",
         "dragonmantank/cron-expression": "^3.4",
-        "hgabka/utils-bundle": "^8.15.0",
+        "hgabka/utils-bundle": "^8.16.0",
         "symfony/console": "^7.3|^8.0",
         "symfony/framework-bundle": "^7.3|^8.0",
         "symfony/lock": "^7.3|^8.0",
@@ -47,10 +47,15 @@
         "symfony/translation": "^8.0",
         "symfony/validator": "^8.0",
         "twig/twig": "^3.0",
-        "symfony/yaml": "^7.3|^8.0"
+        "symfony/yaml": "^7.3|^8.0",
+        "hgabka/logger-bundle": "^8.11.0"
+    },
+    "conflict": {
+        "hgabka/logger-bundle": "<8.11.0"
     },
     "suggest": {
-        "sonata-project/admin-bundle": "For the Cron item of the admin menu and the layout of the admin pages"
+        "sonata-project/admin-bundle": "For the Cron item of the admin menu and the layout of the admin pages",
+        "hgabka/logger-bundle": "Mails the operators when a job fails, times out, crashes or is overdue"
     },
     "autoload": {
         "psr-4": {

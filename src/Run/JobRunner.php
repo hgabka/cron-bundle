@@ -3,6 +3,7 @@
 namespace Hgabka\CronBundle\Run;
 
 use DateTimeImmutable;
+use Hgabka\CronBundle\Alert\AlertChecker;
 use Hgabka\CronBundle\Entity\CronRun;
 use Hgabka\CronBundle\Job\JobDefinition;
 use Hgabka\CronBundle\Job\JobStateResolver;
@@ -31,6 +32,7 @@ class JobRunner
         private readonly LockFactory $locks,
         private readonly int $outputLimit = 8192,
         private readonly int $retentionDays = 30,
+        private readonly ?AlertChecker $alerts = null,
     ) {
     }
 
@@ -54,6 +56,12 @@ class JobRunner
             if (null === $state || !$state->available) {
                 // the job is gone (the mark or the configuration was removed) or it cannot run here
                 $this->runs->finish($request, CronRun::STATUS_FAILED, null, 'The job does not exist or is not available.', $now);
+
+                continue;
+            }
+            // a request for a job that may not be run by hand (it was allowed when the request was made)
+            if (!$state->definition->manual) {
+                $this->runs->finish($request, CronRun::STATUS_RELEASED, null, 'The job may not be run by hand.', $now);
 
                 continue;
             }
@@ -83,7 +91,12 @@ class JobRunner
             }
         }
 
-        return $this->wait($started, $log);
+        $results = $this->wait($started, $log);
+
+        // what went wrong in this round (and before it, e.g. in a run of the crontab) is told once
+        $this->alerts?->check($this->states->states($now), $now, $log);
+
+        return $results;
     }
 
     /**
