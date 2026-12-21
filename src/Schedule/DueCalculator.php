@@ -45,15 +45,6 @@ class DueCalculator
         return $this->inTheZoneOf($now, (new CronExpression($job->schedule))->getNextRunDate($now, 0, false, $this->timezone));
     }
 
-    /**
-     * The schedule is read in the configured time zone, but the times are shown (and kept in the database) in the zone
-     * of the application, like the times of the runs: the same moment, the same zone.
-     */
-    private function inTheZoneOf(DateTimeImmutable $now, DateTime $slot): DateTimeImmutable
-    {
-        return DateTimeImmutable::createFromMutable($slot)->setTimezone($now->getTimezone());
-    }
-
     public function isDue(JobDefinition $job, ?DateTimeImmutable $lastStarted, DateTimeImmutable $now): bool
     {
         $slot = $this->previousSlot($job, $now);
@@ -75,5 +66,14 @@ class DueCalculator
         $slot = $this->previousSlot($job, $now);
 
         return $lastStarted < $slot && $now->getTimestamp() - $slot->getTimestamp() > self::OVERDUE_AFTER;
+    }
+
+    /**
+     * The schedule is read in the configured time zone, but the times are shown (and kept in the database) in the zone
+     * of the application, like the times of the runs: the same moment, the same zone.
+     */
+    private function inTheZoneOf(DateTimeImmutable $now, DateTime $slot): DateTimeImmutable
+    {
+        return DateTimeImmutable::createFromMutable($slot)->setTimezone($now->getTimezone());
     }
 }

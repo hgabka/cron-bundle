@@ -187,6 +187,7 @@ class JobRunner
         while ([] !== $running) {
             foreach ($running as $key => [$job, $run, $process, $lock, $tail]) {
                 $status = null;
+
                 try {
                     $process->checkTimeout();
                 } catch (ProcessTimedOutException) {

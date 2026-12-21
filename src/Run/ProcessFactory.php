@@ -5,6 +5,8 @@ namespace Hgabka\CronBundle\Run;
 use Hgabka\CronBundle\Job\JobDefinition;
 use Symfony\Component\Process\Process;
 
+use const PHP_BINARY;
+
 /**
  * Makes the process of a job: the console of the project with the command and its options. It is only made by the
  * runner, which is a command line process itself, so the PHP of the runner is the PHP of the jobs.

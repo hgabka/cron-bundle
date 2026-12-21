@@ -9,6 +9,10 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
+use function in_array;
+use function is_bool;
+use function is_string;
+
 class HgabkaCronBundle extends AbstractBundle
 {
     protected string $extensionAlias = 'hgabka_cron';
@@ -31,7 +35,7 @@ class HgabkaCronBundle extends AbstractBundle
                     ->info('The time zone the schedules are written in, e.g. "Europe/Budapest"; empty: the default time zone of PHP (date.timezone). The times of the runs and of the admin are in the time zone of PHP in any case.')
                     ->defaultNull()
                     ->validate()
-                        ->ifTrue(static fn (mixed $v): bool => null !== $v && (!\is_string($v) || !\in_array($v, DateTimeZone::listIdentifiers(), true)))
+                        ->ifTrue(static fn (mixed $v): bool => null !== $v && (!is_string($v) || !in_array($v, DateTimeZone::listIdentifiers(), true)))
                         ->thenInvalid('The time zone %s is unknown (e.g. Europe/Budapest).')
                     ->end()
                 ->end()
@@ -79,7 +83,7 @@ class HgabkaCronBundle extends AbstractBundle
                     ->arrayPrototype()
                         ->beforeNormalization()
                             // "hgabka:nodes:cron": false
-                            ->ifTrue(static fn (mixed $v): bool => \is_bool($v))
+                            ->ifTrue(static fn (mixed $v): bool => is_bool($v))
                             ->then(static fn (bool $v): array => ['enabled' => $v])
                         ->end()
                         ->children()
@@ -105,7 +109,7 @@ class HgabkaCronBundle extends AbstractBundle
     {
         $arguments = $config['arguments'];
         if ([] === $arguments) {
-            $arguments = [sprintf('--env=%s', \is_string($env = $builder->getParameter('kernel.environment')) ? $env : 'prod')];
+            $arguments = [sprintf('--env=%s', is_string($env = $builder->getParameter('kernel.environment')) ? $env : 'prod')];
             if (!$builder->getParameter('kernel.debug')) {
                 $arguments[] = '--no-debug';
             }
@@ -125,16 +129,6 @@ class HgabkaCronBundle extends AbstractBundle
         ;
 
         $container->import('../config/services.php');
-    }
-
-    private static function notifyEnabled(string $when, bool $debug): bool
-    {
-        return match ($when) {
-            'always' => true,
-            'prod' => !$debug,
-            'debug' => $debug,
-            default => false,
-        };
     }
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
@@ -158,5 +152,15 @@ class HgabkaCronBundle extends AbstractBundle
         parent::build($container);
 
         $container->addCompilerPass(new CronJobPass());
+    }
+
+    private static function notifyEnabled(string $when, bool $debug): bool
+    {
+        return match ($when) {
+            'always' => true,
+            'prod' => !$debug,
+            'debug' => $debug,
+            default => false,
+        };
     }
 }

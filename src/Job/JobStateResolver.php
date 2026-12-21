@@ -8,6 +8,8 @@ use Hgabka\CronBundle\Repository\JobSettingStoreInterface;
 use Hgabka\CronBundle\Repository\RunStoreInterface;
 use Hgabka\CronBundle\Schedule\DueCalculator;
 
+use function array_key_exists;
+
 /**
  * What state the jobs are in: whether they are on (the admin wins over the configuration, that over the mark of the
  * command), what the last run was, whether one is going on, whether one is missing.
@@ -41,7 +43,7 @@ class JobStateResolver
             $states[$name] = new JobState(
                 $job,
                 $enabled,
-                \array_key_exists($name, $overrides),
+                array_key_exists($name, $overrides),
                 $job->isAvailable(),
                 $last,
                 $running,

@@ -2,6 +2,8 @@
 
 namespace Hgabka\CronBundle\Run;
 
+use function strlen;
+
 /**
  * The end of what a job wrote, as much as is kept.
  */
@@ -19,7 +21,7 @@ final class OutputTail
     {
         $this->buffer .= $chunk;
 
-        if (\strlen($this->buffer) > $this->limit) {
+        if (strlen($this->buffer) > $this->limit) {
             $this->buffer = substr($this->buffer, -$this->limit);
             $this->truncated = true;
         }

@@ -2,6 +2,8 @@
 
 namespace Hgabka\CronBundle\Job;
 
+use function in_array;
+
 /**
  * What the admin says about a job.
  */
@@ -33,6 +35,6 @@ enum JobStatus: string
     /** the statuses an alarm is for */
     public function isProblem(): bool
     {
-        return \in_array($this, [self::Failed, self::Overdue], true);
+        return in_array($this, [self::Failed, self::Overdue], true);
     }
 }

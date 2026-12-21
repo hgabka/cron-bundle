@@ -125,6 +125,14 @@ class DoctrineRunStore implements RunStoreInterface
         return $closed;
     }
 
+    public function prune(DateTimeImmutable $before): int
+    {
+        return (int) $this->em->createQuery('DELETE FROM ' . CronRun::class . ' r WHERE r.startedAt < :before AND r.status != :running')
+            ->setParameter('before', $before, 'datetime_immutable')
+            ->setParameter('running', CronRun::STATUS_RUNNING)
+            ->execute();
+    }
+
     /**
      * A bulk UPDATE does not touch the runs the entity manager has loaded already: they still say "running". Reloads
      * them (the ones that really are running stay as they are, so the runs the runner holds are not detached).
@@ -136,13 +144,5 @@ class DoctrineRunStore implements RunStoreInterface
                 $this->em->refresh($run);
             }
         }
-    }
-
-    public function prune(DateTimeImmutable $before): int
-    {
-        return (int) $this->em->createQuery('DELETE FROM ' . CronRun::class . ' r WHERE r.startedAt < :before AND r.status != :running')
-            ->setParameter('before', $before, 'datetime_immutable')
-            ->setParameter('running', CronRun::STATUS_RUNNING)
-            ->execute();
     }
 }

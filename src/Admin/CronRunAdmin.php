@@ -67,6 +67,17 @@ class CronRunAdmin extends AbstractAdmin
         return $this->baseListTemplate;
     }
 
+    /**
+     * A run in a title and a breadcrumb: the job and when it started.
+     *
+     * @param CronRun $object
+     */
+    #[Override]
+    public function toString(object $object): string
+    {
+        return sprintf('%s (%s)', $object->getJob(), $object->getStartedAt()->format('Y-m-d H:i'));
+    }
+
     #[Override]
     protected function configure(): void
     {
@@ -139,17 +150,6 @@ class CronRunAdmin extends AbstractAdmin
                 ],
             ])
         ;
-    }
-
-    /**
-     * A run in a title and a breadcrumb: the job and when it started.
-     *
-     * @param CronRun $object
-     */
-    #[Override]
-    public function toString(object $object): string
-    {
-        return sprintf('%s (%s)', $object->getJob(), $object->getStartedAt()->format('Y-m-d H:i'));
     }
 
     #[Override]

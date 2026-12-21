@@ -7,6 +7,8 @@ use ReflectionClass;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 
+use function is_string;
+
 /**
  * Collects the #[AsCronJob] marks of the console commands into the job registry.
  */
@@ -21,7 +23,7 @@ class CronJobPass implements CompilerPassInterface
         $marked = [];
         foreach ($container->findTaggedServiceIds('console.command') as $id => $tags) {
             $class = $container->getParameterBag()->resolveValue($container->getDefinition($id)->getClass() ?? $id);
-            if (!\is_string($class) || !class_exists($class)) {
+            if (!is_string($class) || !class_exists($class)) {
                 continue;
             }
 
@@ -31,7 +33,7 @@ class CronJobPass implements CompilerPassInterface
             }
 
             $command = $tags[0]['command'] ?? null;
-            if (!\is_string($command) || '' === $command) {
+            if (!is_string($command) || '' === $command) {
                 continue;
             }
 
