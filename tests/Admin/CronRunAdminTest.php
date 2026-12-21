@@ -27,7 +27,7 @@ class CronRunAdminTest extends TestCase
 
     private function configure(CronRunAdmin $admin): void
     {
-        (new ReflectionMethod($admin, 'configure'))->invoke($admin);
+        new ReflectionMethod($admin, 'configure')->invoke($admin);
     }
 
     public function testTheListBuildsOnTheListTemplateOfTheProject(): void

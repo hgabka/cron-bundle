@@ -11,7 +11,7 @@ use const PHP_BINARY;
  * Makes the process of a job: the console of the project with the command and its options. It is only made by the
  * runner, which is a command line process itself, so the PHP of the runner is the PHP of the jobs.
  */
-class ProcessFactory
+readonly class ProcessFactory
 {
     /** the environment variable that tells the process which run it is: the runner records it, the process does not */
     public const string RUN_ENV = 'HGABKA_CRON_RUN';
@@ -22,10 +22,10 @@ class ProcessFactory
      * @param list<string> $arguments added to every command (the environment: "--env=prod", "--no-debug")
      */
     public function __construct(
-        private readonly string $console,
-        private readonly string $workDir,
-        private readonly array $arguments = [],
-        private readonly string $php = PHP_BINARY,
+        private string $console,
+        private string $workDir,
+        private array $arguments = [],
+        private string $php = PHP_BINARY,
     ) {
     }
 

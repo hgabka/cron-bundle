@@ -127,7 +127,7 @@ class JobRunnerTest extends OrmTestCase
     public function testAJobThatTheCrontabIsRunningIsNotStartedByHand(): void
     {
         $this->runs->begin(new CronRun('ok', 'ok', CronRun::BY_OTHER, new DateTimeImmutable('-1 minute')));
-        $job = (new JobRegistry([], ['ok' => ['schedule' => '* * * * *', 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null]]))->get('ok');
+        $job = new JobRegistry([], ['ok' => ['schedule' => '* * * * *', 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null]])->get('ok');
         self::assertNotNull($job);
 
         self::assertNull($this->runner(['ok' => []])->runJob($job));
@@ -248,7 +248,7 @@ class JobRunnerTest extends OrmTestCase
     public function testTwoStartsOfTheSameJobDoNotOverlap(): void
     {
         $runner = $this->runner(['slow' => ['timeout' => 1]]);
-        $job = (new JobRegistry([], ['slow' => ['schedule' => '* * * * *', 'options' => null, 'timeout' => 1, 'enabled' => null, 'command' => null, 'description' => null]]))->get('slow');
+        $job = new JobRegistry([], ['slow' => ['schedule' => '* * * * *', 'options' => null, 'timeout' => 1, 'enabled' => null, 'command' => null, 'description' => null]])->get('slow');
         self::assertNotNull($job);
 
         // the lock of the first start is held while it runs: the second one is refused
@@ -278,7 +278,7 @@ class JobRunnerTest extends OrmTestCase
     public function testRunJobIsByHandWhateverTheScheduleAndSwitch(): void
     {
         $runner = $this->runner(['ok' => ['schedule' => '0 0 1 1 *', 'enabled' => false]]);
-        $job = (new JobRegistry([], ['ok' => ['schedule' => '0 0 1 1 *', 'enabled' => false, 'options' => null, 'timeout' => null, 'command' => null, 'description' => null]]))->get('ok');
+        $job = new JobRegistry([], ['ok' => ['schedule' => '0 0 1 1 *', 'enabled' => false, 'options' => null, 'timeout' => null, 'command' => null, 'description' => null]])->get('ok');
         self::assertNotNull($job);
 
         $result = $runner->runJob($job);

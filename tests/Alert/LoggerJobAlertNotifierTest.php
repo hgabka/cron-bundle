@@ -30,7 +30,7 @@ class LoggerJobAlertNotifierTest extends TestCase
             null,
         );
 
-        (new LoggerJobAlertNotifier($logger))->notify($this->alert());
+        new LoggerJobAlertNotifier($logger)->notify($this->alert());
     }
 
     public function testTheRecipientsOfTheCronBundleReplaceThoseOfTheLogger(): void
@@ -38,7 +38,7 @@ class LoggerJobAlertNotifierTest extends TestCase
         $logger = $this->createMock(ExceptionNotifier::class);
         $logger->expects(self::once())->method('sendWarningMail')->with(self::anything(), self::anything(), self::anything(), ['ops@example.com', 'noc@example.com']);
 
-        (new LoggerJobAlertNotifier($logger, ['ops@example.com', 'noc@example.com']))->notify($this->alert());
+        new LoggerJobAlertNotifier($logger, ['ops@example.com', 'noc@example.com'])->notify($this->alert());
     }
 
     public function testTheSwitchOfTheLoggerIsNotLookedAt(): void
@@ -48,7 +48,7 @@ class LoggerJobAlertNotifierTest extends TestCase
         $logger->expects(self::never())->method('isMailSendingEnabled');
         $logger->expects(self::once())->method('sendWarningMail');
 
-        (new LoggerJobAlertNotifier($logger))->notify($this->alert());
+        new LoggerJobAlertNotifier($logger)->notify($this->alert());
     }
 
     public function testTheBodyIsEscapedForTheHtmlOfTheMail(): void
@@ -62,6 +62,6 @@ class LoggerJobAlertNotifierTest extends TestCase
             self::anything(),
         );
 
-        (new LoggerJobAlertNotifier($logger))->notify(new JobAlert($job, JobAlert::OVERDUE, null, new DateTimeImmutable('2026-12-21 13:00:00')));
+        new LoggerJobAlertNotifier($logger)->notify(new JobAlert($job, JobAlert::OVERDUE, null, new DateTimeImmutable('2026-12-21 13:00:00')));
     }
 }

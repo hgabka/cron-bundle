@@ -6,9 +6,9 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\CronBundle\Entity\CronRun;
 
-class DoctrineRunStore implements RunStoreInterface
+readonly class DoctrineRunStore implements RunStoreInterface
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 

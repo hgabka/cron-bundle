@@ -17,12 +17,12 @@ class DueCalculatorTest extends TestCase
 
     public function testDueWhenTheSlotCameAndNothingStartedSince(): void
     {
-        self::assertTrue((new DueCalculator())->isDue($this->job(), new DateTimeImmutable('2026-12-21 09:00:05'), new DateTimeImmutable('2026-12-21 10:00:20')));
+        self::assertTrue(new DueCalculator()->isDue($this->job(), new DateTimeImmutable('2026-12-21 09:00:05'), new DateTimeImmutable('2026-12-21 10:00:20')));
     }
 
     public function testNotDueWhenTheCrontabStartedItAtTheSlot(): void
     {
-        self::assertFalse((new DueCalculator())->isDue($this->job(), new DateTimeImmutable('2026-12-21 10:00:03'), new DateTimeImmutable('2026-12-21 10:00:20')));
+        self::assertFalse(new DueCalculator()->isDue($this->job(), new DateTimeImmutable('2026-12-21 10:00:03'), new DateTimeImmutable('2026-12-21 10:00:20')));
     }
 
     public function testAJobThatNeverRanStartsOnlyNearItsSlot(): void
@@ -52,8 +52,8 @@ class DueCalculatorTest extends TestCase
         $now = new DateTimeImmutable('2026-12-21 04:30:00', new DateTimeZone('UTC'));
 
         // 05:00 UTC: not yet today
-        self::assertSame('2026-12-20T05:00:00+00:00', (new DueCalculator())->previousSlot($this->daily(), $now)->format('c'));
-        self::assertSame('2026-12-21T05:00:00+00:00', (new DueCalculator())->nextSlot($this->daily(), $now)->format('c'));
+        self::assertSame('2026-12-20T05:00:00+00:00', new DueCalculator()->previousSlot($this->daily(), $now)->format('c'));
+        self::assertSame('2026-12-21T05:00:00+00:00', new DueCalculator()->nextSlot($this->daily(), $now)->format('c'));
     }
 
     public function testTheScheduleIsReadInTheConfiguredTimeZone(): void
@@ -72,8 +72,8 @@ class DueCalculatorTest extends TestCase
         $lastStarted = new DateTimeImmutable('2026-12-20 05:00:03', new DateTimeZone('UTC'));
 
         // started after the slot of yesterday (05:00 UTC); in Budapest the slot of today (04:00 UTC) has come, in UTC (05:00 UTC) it has not
-        self::assertTrue((new DueCalculator('Europe/Budapest'))->isDue($this->daily(), $lastStarted, $now));
-        self::assertFalse((new DueCalculator())->isDue($this->daily(), $lastStarted, $now));
+        self::assertTrue(new DueCalculator('Europe/Budapest')->isDue($this->daily(), $lastStarted, $now));
+        self::assertFalse(new DueCalculator()->isDue($this->daily(), $lastStarted, $now));
     }
 
     public function testAnUnknownTimeZoneIsAnErrorAtOnce(): void

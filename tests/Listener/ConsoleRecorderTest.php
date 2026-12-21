@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\NullOutput;
 
 class ConsoleRecorderTest extends OrmTestCase
 {
-    private const NONE = ['schedule' => null, 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null];
+    private const array NONE = ['schedule' => null, 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null];
 
     private DoctrineRunStore $runs;
     private ConsoleRecorder $recorder;

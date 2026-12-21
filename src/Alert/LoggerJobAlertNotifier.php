@@ -11,14 +11,14 @@ use const ENT_SUBSTITUTE;
  * The notice goes by the mail of the logger bundle: its sender, return path and format. Who gets it, and whether it is
  * sent at all, is the setting of the cron bundle: the switch of the logger (mails.enabled) is not looked at.
  */
-class LoggerJobAlertNotifier implements JobAlertNotifierInterface
+readonly class LoggerJobAlertNotifier implements JobAlertNotifierInterface
 {
     /**
      * @param list<string> $recipients empty: the recipients of the logger bundle
      */
     public function __construct(
-        private readonly ExceptionNotifier $notifier,
-        private readonly array $recipients = [],
+        private ExceptionNotifier $notifier,
+        private array $recipients = [],
     ) {
     }
 

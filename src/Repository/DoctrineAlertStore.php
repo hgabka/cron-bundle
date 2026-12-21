@@ -6,9 +6,9 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Hgabka\CronBundle\Entity\CronJobAlert;
 
-class DoctrineAlertStore implements AlertStoreInterface
+readonly class DoctrineAlertStore implements AlertStoreInterface
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 

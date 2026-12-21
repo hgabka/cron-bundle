@@ -19,20 +19,20 @@ use Symfony\Component\Process\Process;
  * that is running is not started again (a lock per job), so the runner of the next minute can start while a slow job
  * of an earlier one is still going.
  */
-class JobRunner
+readonly class JobRunner
 {
     /** how long a request to run a job now may wait for the runner */
     public const int REQUEST_LIFETIME = 1800;
 
     public function __construct(
-        private readonly JobStateResolver $states,
-        private readonly RunStoreInterface $runs,
-        private readonly DueCalculator $due,
-        private readonly ProcessFactory $processes,
-        private readonly LockFactory $locks,
-        private readonly int $outputLimit = 8192,
-        private readonly int $retentionDays = 30,
-        private readonly ?AlertChecker $alerts = null,
+        private JobStateResolver $states,
+        private RunStoreInterface $runs,
+        private DueCalculator $due,
+        private ProcessFactory $processes,
+        private LockFactory $locks,
+        private int $outputLimit = 8192,
+        private int $retentionDays = 30,
+        private ?AlertChecker $alerts = null,
     ) {
     }
 

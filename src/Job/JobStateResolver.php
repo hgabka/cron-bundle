@@ -14,13 +14,13 @@ use function array_key_exists;
  * What state the jobs are in: whether they are on (the admin wins over the configuration, that over the mark of the
  * command), what the last run was, whether one is going on, whether one is missing.
  */
-class JobStateResolver
+readonly class JobStateResolver
 {
     public function __construct(
-        private readonly JobRegistry $registry,
-        private readonly RunStoreInterface $runs,
-        private readonly JobSettingStoreInterface $settings,
-        private readonly DueCalculator $due,
+        private JobRegistry $registry,
+        private RunStoreInterface $runs,
+        private JobSettingStoreInterface $settings,
+        private DueCalculator $due,
     ) {
     }
 

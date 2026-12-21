@@ -13,7 +13,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 class StatusCommandTest extends TestCase
 {
-    private const NONE = ['options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null, 'manual' => null];
+    private const array NONE = ['options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null, 'manual' => null];
 
     /**
      * @param list<string> $excluded
