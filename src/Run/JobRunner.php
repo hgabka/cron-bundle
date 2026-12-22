@@ -2,16 +2,23 @@
 
 namespace Hgabka\CronBundle\Run;
 
+use DateMalformedStringException;
 use DateTimeImmutable;
+use Exception;
 use Hgabka\CronBundle\Alert\AlertChecker;
 use Hgabka\CronBundle\Entity\CronRun;
 use Hgabka\CronBundle\Job\JobDefinition;
 use Hgabka\CronBundle\Job\JobStateResolver;
 use Hgabka\CronBundle\Repository\RunStoreInterface;
 use Hgabka\CronBundle\Schedule\DueCalculator;
+use Symfony\Component\Lock\Exception\LockAcquiringException;
+use Symfony\Component\Lock\Exception\LockConflictedException;
+use Symfony\Component\Lock\Exception\LockReleasingException;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\LockInterface;
+use Symfony\Component\Process\Exception\LogicException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException;
+use Symfony\Component\Process\Exception\RuntimeException;
 use Symfony\Component\Process\Process;
 
 /**
@@ -40,6 +47,14 @@ readonly class JobRunner
      * Housekeeping, then every job that is due.
      *
      * @param null|callable(string): void $log
+     *
+     * @throws DateMalformedStringException
+     * @throws LockAcquiringException
+     * @throws LockConflictedException
+     * @throws LockReleasingException
+     * @throws RuntimeException
+     * @throws Exception
+     * @throws LogicException
      *
      * @return list<RunResult>
      */
@@ -104,6 +119,12 @@ readonly class JobRunner
      *
      * @param null|callable(string): void $log
      *
+     * @throws LockAcquiringException
+     * @throws LockConflictedException
+     * @throws LockReleasingException
+     * @throws RuntimeException
+     * @throws LogicException
+     *
      * @return null|RunResult null when the job is running already
      */
     public function runJob(JobDefinition $job, ?callable $log = null): ?RunResult
@@ -113,6 +134,10 @@ readonly class JobRunner
         return null === $entry ? null : ($this->wait([$entry], $log)[0] ?? null);
     }
 
+    /**
+     * @throws DateMalformedStringException
+     * @throws Exception
+     */
     private function housekeeping(DateTimeImmutable $now): void
     {
         $longest = 0;
@@ -132,6 +157,12 @@ readonly class JobRunner
 
     /**
      * @param null|callable(string): void $log
+     *
+     * @throws LockAcquiringException
+     * @throws LockConflictedException
+     * @throws LockReleasingException
+     * @throws RuntimeException
+     * @throws LogicException
      *
      * @return null|array{JobDefinition, CronRun, Process, LockInterface, OutputTail}
      */
@@ -176,6 +207,8 @@ readonly class JobRunner
     /**
      * @param list<array{JobDefinition, CronRun, Process, LockInterface, OutputTail}> $started
      * @param null|callable(string): void                                             $log
+     *
+     * @throws LockReleasingException
      *
      * @return list<RunResult>
      */

@@ -33,6 +33,8 @@ class JobRegistry
     }
 
     /**
+     * @throws LogicException
+     *
      * @return array<string, JobDefinition> by the name of the job
      */
     public function all(): array
@@ -86,6 +88,8 @@ class JobRegistry
     /**
      * The names in the exclusion list that no job has: a typo, or the bundle of the job is not installed.
      *
+     * @throws LogicException
+     *
      * @return list<string>
      */
     public function unmatchedExclusions(): array
@@ -95,6 +99,9 @@ class JobRegistry
         return array_values(array_diff($this->excluded, $this->matchedExclusions));
     }
 
+    /**
+     * @throws LogicException
+     */
     public function get(string $name): ?JobDefinition
     {
         return $this->all()[$name] ?? null;
@@ -105,6 +112,8 @@ class JobRegistry
      * are all there, the one with the most of them. Null when the command is no job or runs with other options.
      *
      * @param list<string> $arguments the arguments of the run, without the script
+     *
+     * @throws LogicException
      */
     public function match(string $command, array $arguments): ?JobDefinition
     {

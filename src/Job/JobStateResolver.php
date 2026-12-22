@@ -3,10 +3,12 @@
 namespace Hgabka\CronBundle\Job;
 
 use DateTimeImmutable;
+use Exception;
 use Hgabka\CronBundle\Entity\CronRun;
 use Hgabka\CronBundle\Repository\JobSettingStoreInterface;
 use Hgabka\CronBundle\Repository\RunStoreInterface;
 use Hgabka\CronBundle\Schedule\DueCalculator;
+use LogicException;
 
 use function array_key_exists;
 
@@ -25,6 +27,9 @@ readonly class JobStateResolver
     }
 
     /**
+     * @throws Exception
+     * @throws LogicException
+     *
      * @return array<string, JobState> by the name of the job
      */
     public function states(DateTimeImmutable $now): array
@@ -61,6 +66,9 @@ readonly class JobStateResolver
         return $this->settings->overrides()[$job->name] ?? $job->enabled;
     }
 
+    /**
+     * @throws Exception
+     */
     private function status(JobDefinition $job, bool $enabled, ?CronRun $last, ?CronRun $running, DateTimeImmutable $now, bool $queued): JobStatus
     {
         return match (true) {
