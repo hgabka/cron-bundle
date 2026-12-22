@@ -3,10 +3,13 @@
 namespace Hgabka\CronBundle\Schedule;
 
 use Cron\CronExpression;
+use DateInvalidTimeZoneException;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
+use Exception;
 use Hgabka\CronBundle\Job\JobDefinition;
+use InvalidArgumentException;
 
 /**
  * When a job is due. The runner is started every minute: a job is due when its last scheduled time (its "slot")
@@ -24,6 +27,8 @@ readonly class DueCalculator
     /**
      * @param null|string $timezone the time zone the schedules are written in ("Europe/Budapest"); null: the one of
      *                              the time the calculator is asked about, which is the default time zone of PHP
+     *
+     * @throws DateInvalidTimeZoneException
      */
     public function __construct(private ?string $timezone = null)
     {
@@ -33,18 +38,31 @@ readonly class DueCalculator
         }
     }
 
-    /** the latest scheduled time that is not after $now (in the time zone of $now) */
+    /**
+     * the latest scheduled time that is not after $now (in the time zone of $now)
+     *
+     * @throws Exception
+     * @throws InvalidArgumentException
+     */
     public function previousSlot(JobDefinition $job, DateTimeImmutable $now): DateTimeImmutable
     {
         return $this->inTheZoneOf($now, new CronExpression($job->schedule)->getPreviousRunDate($now, 0, true, $this->timezone));
     }
 
-    /** the first scheduled time after $now (in the time zone of $now) */
+    /**
+     * the first scheduled time after $now (in the time zone of $now)
+     *
+     * @throws Exception
+     * @throws InvalidArgumentException
+     */
     public function nextSlot(JobDefinition $job, DateTimeImmutable $now): DateTimeImmutable
     {
         return $this->inTheZoneOf($now, new CronExpression($job->schedule)->getNextRunDate($now, 0, false, $this->timezone));
     }
 
+    /**
+     * @throws Exception
+     */
     public function isDue(JobDefinition $job, ?DateTimeImmutable $lastStarted, DateTimeImmutable $now): bool
     {
         $slot = $this->previousSlot($job, $now);
@@ -56,7 +74,11 @@ readonly class DueCalculator
         return $lastStarted < $slot;
     }
 
-    /** the job missed its slot and it is long past */
+    /**
+     * the job missed its slot and it is long past
+     *
+     * @throws Exception
+     */
     public function isOverdue(JobDefinition $job, ?DateTimeImmutable $lastStarted, DateTimeImmutable $now): bool
     {
         if (null === $lastStarted) {

@@ -2,7 +2,9 @@
 
 namespace Hgabka\CronBundle\Repository;
 
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\CronBundle\Entity\CronJobSetting;
 
 readonly class DoctrineJobSettingStore implements JobSettingStoreInterface
@@ -21,6 +23,10 @@ readonly class DoctrineJobSettingStore implements JobSettingStoreInterface
         return $overrides;
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     public function set(string $job, ?bool $enabled): void
     {
         $setting = $this->em->find(CronJobSetting::class, $job);

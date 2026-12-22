@@ -3,6 +3,7 @@
 namespace Hgabka\CronBundle\Alert;
 
 use DateTimeImmutable;
+use Exception;
 use Hgabka\CronBundle\Entity\CronRun;
 use Hgabka\CronBundle\Job\JobState;
 use Hgabka\CronBundle\Job\JobStatus;
@@ -34,6 +35,8 @@ readonly class AlertChecker
     /**
      * @param array<string, JobState>     $states
      * @param null|callable(string): void $log
+     *
+     * @throws Exception
      *
      * @return list<JobAlert> the notices sent in this round
      */
@@ -86,6 +89,9 @@ readonly class AlertChecker
         return $sent;
     }
 
+    /**
+     * @throws Exception
+     */
     private function alertFor(JobState $state, DateTimeImmutable $now): ?JobAlert
     {
         if (JobStatus::Overdue === $state->status) {

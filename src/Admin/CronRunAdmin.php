@@ -3,10 +3,12 @@
 namespace Hgabka\CronBundle\Admin;
 
 use DateTimeImmutable;
+use Exception;
 use Hgabka\CronBundle\Controller\CronRunAdminController;
 use Hgabka\CronBundle\Entity\CronRun;
 use Hgabka\CronBundle\Job\JobState;
 use Hgabka\CronBundle\Job\JobStateResolver;
+use LogicException;
 use Override;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
 use Sonata\AdminBundle\Datagrid\DatagridInterface;
@@ -51,6 +53,8 @@ class CronRunAdmin extends AbstractAdmin
     }
 
     /**
+     * @throws Exception
+     *
      * @return array<string, JobState>
      */
     public function getJobStates(): array
@@ -119,6 +123,9 @@ class CronRunAdmin extends AbstractAdmin
         return [];
     }
 
+    /**
+     * @throws LogicException
+     */
     #[Override]
     protected function configureListFields(ListMapper $list): void
     {
@@ -133,6 +140,9 @@ class CronRunAdmin extends AbstractAdmin
         ;
     }
 
+    /**
+     * @throws LogicException
+     */
     #[Override]
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
@@ -152,6 +162,9 @@ class CronRunAdmin extends AbstractAdmin
         ;
     }
 
+    /**
+     * @throws LogicException
+     */
     #[Override]
     protected function configureShowFields(ShowMapper $show): void
     {

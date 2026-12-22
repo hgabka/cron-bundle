@@ -6,14 +6,22 @@ use Hgabka\UtilsBundle\Attribute\AsCronJob;
 use ReflectionClass;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\OutOfBoundsException;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
 
 use function is_string;
 
 /**
  * Collects the #[AsCronJob] marks of the console commands into the job registry.
  */
-class CronJobPass implements CompilerPassInterface
+readonly class CronJobPass implements CompilerPassInterface
 {
+    /**
+     * @throws OutOfBoundsException
+     * @throws ParameterNotFoundException
+     * @throws ServiceNotFoundException
+     */
     public function process(ContainerBuilder $container): void
     {
         if (!$container->hasDefinition('hgabka_cron.job_registry')) {

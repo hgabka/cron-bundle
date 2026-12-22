@@ -3,6 +3,7 @@
 namespace Hgabka\CronBundle\Controller;
 
 use DateTimeImmutable;
+use Exception;
 use Hgabka\CronBundle\Admin\CronRunAdmin;
 use Hgabka\CronBundle\Entity\CronRun;
 use Hgabka\CronBundle\Job\JobDefinition;
@@ -10,10 +11,14 @@ use Hgabka\CronBundle\Job\JobRegistry;
 use Hgabka\CronBundle\Job\JobStateResolver;
 use Hgabka\CronBundle\Repository\JobSettingStoreInterface;
 use Hgabka\CronBundle\Repository\RunStoreInterface;
+use InvalidArgumentException;
+use LogicException;
 use Sonata\AdminBundle\Controller\CRUDController;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
@@ -38,6 +43,12 @@ class CronRunAdminController extends CRUDController
      * "Run now": the request is only recorded, and the runner starts the job in its next round (the cron line of the
      * project, a minute at most). The web request starts no process: so the job runs with the PHP, the user and the
      * environment of the other jobs, and does not depend on the web server.
+     *
+     * @throws LogicException
+     * @throws AccessDeniedException
+     * @throws BadRequestException
+     * @throws NotFoundHttpException
+     * @throws Exception
      */
     public function runNowAction(Request $request): RedirectResponse
     {
@@ -60,7 +71,14 @@ class CronRunAdminController extends CRUDController
         return $this->backToList();
     }
 
-    /** closes the runs of a job that are stuck as "running": its process is gone, and nothing else would close them yet */
+    /**
+     * closes the runs of a job that are stuck as "running": its process is gone, and nothing else would close them yet
+     *
+     * @throws LogicException
+     * @throws AccessDeniedException
+     * @throws BadRequestException
+     * @throws NotFoundHttpException
+     */
     public function releaseAction(Request $request): RedirectResponse
     {
         $job = $this->job($request, 'edit');
@@ -71,7 +89,14 @@ class CronRunAdminController extends CRUDController
         return $this->backToList();
     }
 
-    /** turns a job on or off (back to what the configuration says when it is set to that) */
+    /**
+     * turns a job on or off (back to what the configuration says when it is set to that)
+     *
+     * @throws LogicException
+     * @throws AccessDeniedException
+     * @throws BadRequestException
+     * @throws NotFoundHttpException
+     */
     public function toggleAction(Request $request): RedirectResponse
     {
         $job = $this->job($request, 'edit');
@@ -84,6 +109,12 @@ class CronRunAdminController extends CRUDController
         return $this->backToList();
     }
 
+    /**
+     * @throws AccessDeniedException
+     * @throws BadRequestException
+     * @throws NotFoundHttpException
+     * @throws LogicException
+     */
     private function job(Request $request, string $permission): JobDefinition
     {
         $this->admin->checkAccess($permission);
@@ -99,6 +130,9 @@ class CronRunAdminController extends CRUDController
         return $job;
     }
 
+    /**
+     * @throws InvalidArgumentException
+     */
     private function backToList(): RedirectResponse
     {
         return new RedirectResponse($this->admin->generateUrl('list'));

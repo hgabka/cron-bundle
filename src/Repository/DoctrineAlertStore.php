@@ -3,7 +3,9 @@
 namespace Hgabka\CronBundle\Repository;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Exception\ORMException;
 use Hgabka\CronBundle\Entity\CronJobAlert;
 
 readonly class DoctrineAlertStore implements AlertStoreInterface
@@ -22,6 +24,10 @@ readonly class DoctrineAlertStore implements AlertStoreInterface
         return $kinds;
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     public function mark(string $job, string $kind, DateTimeImmutable $at): void
     {
         $alert = $this->em->find(CronJobAlert::class, $job);
@@ -33,6 +39,10 @@ readonly class DoctrineAlertStore implements AlertStoreInterface
         $this->em->flush();
     }
 
+    /**
+     * @throws ORMException
+     * @throws UniqueConstraintViolationException
+     */
     public function clear(string $job): void
     {
         $alert = $this->em->find(CronJobAlert::class, $job);

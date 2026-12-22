@@ -3,6 +3,9 @@
 namespace Hgabka\CronBundle\Alert;
 
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
+use Symfony\Component\DependencyInjection\Exception\ServiceCircularReferenceException;
+use Symfony\Component\DependencyInjection\Exception\ServiceNotFoundException;
+use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 
 use const ENT_QUOTES;
 use const ENT_SUBSTITUTE;
@@ -22,6 +25,11 @@ readonly class LoggerJobAlertNotifier implements JobAlertNotifierInterface
     ) {
     }
 
+    /**
+     * @throws ServiceCircularReferenceException
+     * @throws ServiceNotFoundException
+     * @throws SuspiciousOperationException
+     */
     public function notify(JobAlert $alert): void
     {
         // the body is put in a <pre> as it is

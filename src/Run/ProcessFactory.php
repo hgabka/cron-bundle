@@ -3,6 +3,7 @@
 namespace Hgabka\CronBundle\Run;
 
 use Hgabka\CronBundle\Job\JobDefinition;
+use Symfony\Component\Process\Exception\LogicException;
 use Symfony\Component\Process\Process;
 
 use const PHP_BINARY;
@@ -29,6 +30,9 @@ readonly class ProcessFactory
     ) {
     }
 
+    /**
+     * @throws LogicException
+     */
     public function create(JobDefinition $job, int $runId): Process
     {
         return new Process(

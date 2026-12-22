@@ -4,8 +4,11 @@ namespace Hgabka\CronBundle;
 
 use DateTimeZone;
 use Hgabka\CronBundle\DependencyInjection\Compiler\CronJobPass;
+use InvalidArgumentException;
+use RuntimeException;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Exception\ParameterNotFoundException;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
 
@@ -17,6 +20,10 @@ class HgabkaCronBundle extends AbstractBundle
 {
     protected string $extensionAlias = 'hgabka_cron';
 
+    /**
+     * @throws InvalidArgumentException
+     * @throws RuntimeException
+     */
     public function configure(DefinitionConfigurator $definition): void
     {
         $definition->rootNode()
@@ -104,6 +111,8 @@ class HgabkaCronBundle extends AbstractBundle
 
     /**
      * @param array<string, mixed> $config
+     *
+     * @throws ParameterNotFoundException
      */
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
