@@ -9,6 +9,7 @@ use Hgabka\CronBundle\Job\JobState;
 use Hgabka\CronBundle\Job\JobStatus;
 use Hgabka\CronBundle\Repository\AlertStoreInterface;
 use Hgabka\CronBundle\Schedule\DueCalculator;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use Throwable;
 
 use function in_array;
@@ -17,6 +18,8 @@ use function in_array;
  * Tells the operators when a job goes wrong, once: when the trouble begins, not every minute while it lasts. The job
  * is forgotten when it is well again, so the next trouble is told again. A run that was released by hand is not a
  * trouble (somebody has seen it).
+ *
+ * The trouble and its end are events too (JobAlertEvent, JobRecoveredEvent), whether notices are mailed or not.
  */
 readonly class AlertChecker
 {
@@ -29,6 +32,7 @@ readonly class AlertChecker
         private DueCalculator $due,
         private bool $enabled = true,
         private array $exclude = [],
+        private ?EventDispatcherInterface $dispatcher = null,
     ) {
     }
 
@@ -42,7 +46,7 @@ readonly class AlertChecker
      */
     public function check(array $states, DateTimeImmutable $now, ?callable $log = null): array
     {
-        if (!$this->enabled) {
+        if (!$this->enabled && null === $this->dispatcher) {
             return [];
         }
 
@@ -59,6 +63,7 @@ readonly class AlertChecker
                 // well again (or off): the next trouble is news. While it runs or waits, nothing is known yet.
                 if (isset($told[$name]) && in_array($state->status, [JobStatus::Ok, JobStatus::Disabled, JobStatus::Unavailable], true)) {
                     $this->store->clear($name);
+                    $this->dispatch(new JobRecoveredEvent($name), $log);
                 }
 
                 continue;
@@ -68,25 +73,46 @@ readonly class AlertChecker
                 continue;
             }
 
-            try {
-                $this->notifier->notify($alert);
-            } catch (Throwable $e) {
-                // not marked: it is tried again in the next round
-                if (null !== $log) {
-                    $log(sprintf('the notice about %s could not be sent: %s', $name, $e->getMessage()));
-                }
+            if ($this->enabled) {
+                try {
+                    $this->notifier->notify($alert);
+                } catch (Throwable $e) {
+                    // not marked: it is tried again in the next round
+                    if (null !== $log) {
+                        $log(sprintf('the notice about %s could not be sent: %s', $name, $e->getMessage()));
+                    }
 
-                continue;
+                    continue;
+                }
             }
 
             $this->store->mark($name, $alert->kind, $now);
-            $sent[] = $alert;
-            if (null !== $log) {
-                $log(sprintf('notice sent: %s', $alert->summary()));
+            $this->dispatch(new JobAlertEvent($alert), $log);
+            if ($this->enabled) {
+                $sent[] = $alert;
+                if (null !== $log) {
+                    $log(sprintf('notice sent: %s', $alert->summary()));
+                }
             }
         }
 
         return $sent;
+    }
+
+    /**
+     * A listener must not stop the runner.
+     *
+     * @param null|callable(string): void $log
+     */
+    private function dispatch(object $event, ?callable $log): void
+    {
+        try {
+            $this->dispatcher?->dispatch($event);
+        } catch (Throwable $e) {
+            if (null !== $log) {
+                $log(sprintf('a listener of %s failed: %s', $event::class, $e->getMessage()));
+            }
+        }
     }
 
     /**

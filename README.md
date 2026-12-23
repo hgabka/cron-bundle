@@ -253,6 +253,8 @@ A levélküldést a `hgabka/logger-bundle` végzi (feladó, return-path, formát
 - `hgabka_cron.notify.recipients`: alapból `hgabka@gmail.com`; egy saját lista (`[ops@example.com, noc@example.com]`) ezt váltja; egy üres lista a logger-bundle címzettjeit használja;
 - `hgabka_cron.notify.exclude`: a felsorolt feladatokról nem szól.
 
+Ugyanezek esemény is (8.14.0): a `JobAlertEvent` egyszer, amikor a baj kezdődik, a `JobRecoveredEvent`, amikor a feladat rendbe jött. A levélküldés kikapcsolása mellett is kiváltódnak (az `exclude` rájuk is vonatkozik). A `hgabka/notification-bundle` ^8.1 ezekből készít admin értesítést.
+
 Ha a runner (a cron-sor) egyáltalán nem fut, nem tud levelet küldeni, ezt csak kívülről lehet figyelni (`hgabka:cron:status --problems`).
 
 ## Kimenet és adatvédelem

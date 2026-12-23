@@ -5,6 +5,8 @@ namespace Hgabka\CronBundle\Tests\Alert;
 use DateTimeImmutable;
 use Hgabka\CronBundle\Alert\AlertChecker;
 use Hgabka\CronBundle\Alert\JobAlert;
+use Hgabka\CronBundle\Alert\JobAlertEvent;
+use Hgabka\CronBundle\Alert\JobRecoveredEvent;
 use Hgabka\CronBundle\Entity\CronRun;
 use Hgabka\CronBundle\Job\JobDefinition;
 use Hgabka\CronBundle\Job\JobState;
@@ -13,6 +15,7 @@ use Hgabka\CronBundle\Schedule\DueCalculator;
 use Hgabka\CronBundle\Tests\Support\InMemoryAlertStore;
 use Hgabka\CronBundle\Tests\Support\RecordingNotifier;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 class AlertCheckerTest extends TestCase
 {
@@ -167,5 +170,26 @@ class AlertCheckerTest extends TestCase
         self::assertStringNotContainsString('secret', $details, 'the output may hold personal data');
         self::assertStringContainsString('Exit code: 3', $details);
         self::assertStringContainsString('app:report', $details);
+    }
+
+    public function testTroubleAndRecoveryAreEventsAlsoWithoutMails(): void
+    {
+        $events = [];
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(JobAlertEvent::class, static function (JobAlertEvent $event) use (&$events): void {
+            $events[] = $event->alert->kind;
+        });
+        $dispatcher->addListener(JobRecoveredEvent::class, static function (JobRecoveredEvent $event) use (&$events): void {
+            $events[] = 'recovered ' . $event->job;
+        });
+        $checker = new AlertChecker($this->store, $this->notifier, new DueCalculator(), false, [], $dispatcher);
+        $failed = $this->states(JobStatus::Failed, $this->makeRun(CronRun::STATUS_FAILED));
+
+        self::assertSame([], $checker->check($failed, $this->now));
+        $checker->check($failed, $this->now);
+        $checker->check($this->states(JobStatus::Ok), $this->now);
+
+        self::assertSame([JobAlert::FAILED, 'recovered app:report'], $events);
+        self::assertSame([], $this->notifier->kinds());
     }
 }

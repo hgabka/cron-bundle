@@ -63,6 +63,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(AlertChecker::class)
         ->arg('$enabled', param('hgabka_cron.notify.enabled'))
         ->arg('$exclude', param('hgabka_cron.notify.exclude'))
+        ->arg('$dispatcher', service('event_dispatcher'))
     ;
 
     $services->set(JobRunner::class)
