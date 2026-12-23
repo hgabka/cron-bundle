@@ -67,9 +67,11 @@ interface RunStoreInterface
     public function release(string $job, DateTimeImmutable $now): int;
 
     /**
-     * Removes the finished runs that were started before the time.
+     * Removes the finished runs that were started before the time, the successful ones before their own time if it is
+     * later. The last run and the last successful run of every job stay, however old: without them a job that runs
+     * rarely would look as if it had never run.
      *
      * @return int the number of runs removed
      */
-    public function prune(DateTimeImmutable $before): int;
+    public function prune(DateTimeImmutable $before, ?DateTimeImmutable $successBefore = null): int;
 }

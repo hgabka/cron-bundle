@@ -156,12 +156,36 @@ readonly class DoctrineRunStore implements RunStoreInterface
         return $closed;
     }
 
-    public function prune(DateTimeImmutable $before): int
+    public function prune(DateTimeImmutable $before, ?DateTimeImmutable $successBefore = null): int
     {
-        return (int) $this->em->createQuery('DELETE FROM ' . CronRun::class . ' r WHERE r.startedAt < :before AND r.status != :running')
+        $query = $this->em->createQuery(
+            'DELETE FROM ' . CronRun::class . ' r WHERE (r.startedAt < :before OR (r.status = :ok AND r.startedAt < :successBefore))
+             AND r.status != :running AND r.id NOT IN (:keep)'
+        )
             ->setParameter('before', $before, 'datetime_immutable')
+            ->setParameter('successBefore', max($before, $successBefore ?? $before), 'datetime_immutable')
+            ->setParameter('ok', CronRun::STATUS_OK)
             ->setParameter('running', CronRun::STATUS_RUNNING)
-            ->execute();
+            // read first: MySQL cannot delete from a table it selects from in the same statement
+            ->setParameter('keep', $this->lastIds() ?: [0]);
+
+        return (int) $query->execute();
+    }
+
+    /**
+     * @return list<int> the last run and the last successful run of every job
+     */
+    private function lastIds(): array
+    {
+        $ids = [];
+        foreach (['r.status != :status' => CronRun::STATUS_QUEUED, 'r.status = :status' => CronRun::STATUS_OK] as $condition => $status) {
+            $rows = $this->em->createQuery('SELECT MAX(r.id) FROM ' . CronRun::class . ' r WHERE ' . $condition . ' GROUP BY r.job')
+                ->setParameter('status', $status)
+                ->getSingleColumnResult();
+            array_push($ids, ...array_map(intval(...), $rows));
+        }
+
+        return array_values(array_unique($ids));
     }
 
     /**

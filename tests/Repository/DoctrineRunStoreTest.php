@@ -175,4 +175,20 @@ class DoctrineRunStoreTest extends OrmTestCase
         $settings->set('never-set', null);
         self::assertSame(['a' => true], $settings->overrides());
     }
+
+    public function testSuccessfulRunsGoSoonerAndTheLastOnesStay(): void
+    {
+        $store = new DoctrineRunStore($this->em);
+        $this->makeRun($store, 'often', '2026-12-10 10:00:00', CronRun::STATUS_OK); // goes: old success
+        $this->makeRun($store, 'often', '2026-12-10 10:15:00', CronRun::STATUS_FAILED); // stays: failure within 30 days
+        $this->makeRun($store, 'often', '2026-12-19 10:00:00', CronRun::STATUS_OK); // goes
+        $this->makeRun($store, 'often', '2026-12-20 10:00:00', CronRun::STATUS_OK); // stays: recent
+        $this->makeRun($store, 'rarely', '2026-09-01 10:00:00', CronRun::STATUS_OK); // stays: the last successful one
+        $this->makeRun($store, 'rarely', '2026-09-02 10:00:00', CronRun::STATUS_FAILED); // stays: the last one
+
+        self::assertSame(2, $store->prune(new DateTimeImmutable('2026-11-21 00:00:00'), new DateTimeImmutable('2026-12-19 12:00:00')));
+        $this->em->clear();
+        self::assertCount(2, $store->history('often'));
+        self::assertCount(2, $store->history('rarely'));
+    }
 }
