@@ -40,6 +40,7 @@ readonly class JobRunner
         private int $outputLimit = 8192,
         private int $retentionDays = 30,
         private ?AlertChecker $alerts = null,
+        private int $successRetentionDays = 2,
     ) {
     }
 
@@ -151,7 +152,10 @@ readonly class JobRunner
 
         // once an hour
         if ('17' === $now->format('i')) {
-            $this->runs->prune($now->modify(sprintf('-%d days', $this->retentionDays)));
+            $this->runs->prune(
+                $now->modify(sprintf('-%d days', $this->retentionDays)),
+                $now->modify(sprintf('-%d days', $this->successRetentionDays))
+            );
         }
     }
 

@@ -116,9 +116,21 @@ class InMemoryRunStore implements RunStoreInterface
         return $closed;
     }
 
-    public function prune(DateTimeImmutable $before): int
+    public function prune(DateTimeImmutable $before, ?DateTimeImmutable $successBefore = null): int
     {
-        $kept = array_values(array_filter($this->runs, static fn (CronRun $run): bool => $run->isRunning() || $run->getStartedAt() >= $before));
+        $successBefore = max($before, $successBefore ?? $before);
+        $last = [];
+        foreach ($this->runs as $run) {
+            if (!$run->isQueued()) {
+                $last['run ' . $run->getJob()] = $run;
+            }
+            if (CronRun::STATUS_OK === $run->getStatus()) {
+                $last['ok ' . $run->getJob()] = $run;
+            }
+        }
+        $kept = array_values(array_filter($this->runs, static fn (CronRun $run): bool => $run->isRunning()
+            || \in_array($run, $last, true)
+            || $run->getStartedAt() >= (CronRun::STATUS_OK === $run->getStatus() ? $successBefore : $before)));
         $removed = \count($this->runs) - \count($kept);
         $this->runs = $kept;
 

@@ -104,6 +104,7 @@ hgabka_cron:
     timezone: ~          # az ütemezések időzónája (pl. Europe/Budapest); üres: a PHP időzónája (date.timezone)
     output_limit: 8192   # a kimenet végéből ennyi bájtot őriz meg
     retention_days: 30   # ennél régebbi futások törlődnek
+    success_retention_days: 2   # a sikeres futások már ennyi nap után (legkésőbb retention_days után)
     notify:
         enabled: prod                  # always | prod | debug | never: mikor megy levél a hibákról (alapból éles módban)
         recipients: [hgabka@gmail.com] # kinek (alapból ez; üres lista: a logger-bundle címzettjei)
@@ -123,6 +124,8 @@ hgabka_cron:
         app:invoicing:
             manual: false              # kézzel nem futtatható
 ```
+
+A futások törlését a runner végzi, óránként. A sok sikeres futás hamar (`success_retention_days`), a hibás, időtúllépett, összeomlott és a kézzel lezárt futás tovább (`retention_days`) marad meg. Minden feladat legutóbbi futása és legutóbbi sikeres futása korától függetlenül megmarad, hogy a ritkán futó feladat ne látsszon soha nem futottnak.
 
 A rétegek sorrendje: a parancs jelölése, rá a YAML, rá az adminban beállított be- és kikapcsolás (az utóbbi az adatbázisban él, és a YAML-t is felülírja; az admin „visszaállít" gombja nincs, a kapcsoló újra átbillentése a YAML állapotára törli a felülírást).
 

@@ -71,6 +71,7 @@ return static function (ContainerConfigurator $container): void {
         ->arg('$alerts', service(AlertChecker::class))
         ->arg('$outputLimit', param('hgabka_cron.output_limit'))
         ->arg('$retentionDays', param('hgabka_cron.retention_days'))
+        ->arg('$successRetentionDays', param('hgabka_cron.success_retention_days'))
     ;
 
     $services->set(DoctrineRunStore::class);
