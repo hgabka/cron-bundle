@@ -273,3 +273,7 @@ vendor/bin/phpstan analyse
 ```
 
 A tárolós és a runner tesztek memóriabeli SQLite-ot használnak (`pdo_sqlite` kell, enélkül kihagyódnak).
+
+## 8.16.0: a feladatok a rendszerállapot oldalon
+
+A `hgabka/utils-bundle` 8.18 rendszerállapot oldalán (`hgabka_utils.system_info`) megjelenik a bekapcsolt feladatok száma, az utolsó indulás és a hibás vagy elmaradt feladatok neve. Beállítani nem kell. A `/health` végpontot nem befolyásolja.
