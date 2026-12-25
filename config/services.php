@@ -15,7 +15,9 @@ use Hgabka\CronBundle\Repository\RunStoreInterface;
 use Hgabka\CronBundle\Run\JobRunner;
 use Hgabka\CronBundle\Run\ProcessFactory;
 use Hgabka\CronBundle\Schedule\DueCalculator;
+use Hgabka\CronBundle\SystemCheck\CronCheck;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
+use Hgabka\UtilsBundle\SystemCheck\SystemCheckInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\FlockStore;
@@ -31,7 +33,7 @@ return static function (ContainerConfigurator $container): void {
     ;
 
     $services->load('Hgabka\\CronBundle\\', '../src/')
-        ->exclude('../src/{Admin,Alert,DependencyInjection,Entity,Job,Run,HgabkaCronBundle.php}')
+        ->exclude('../src/{Admin,Alert,DependencyInjection,Entity,Job,Run,SystemCheck,HgabkaCronBundle.php}')
     ;
 
     // the marks of the commands are filled in by the CronJobPass
@@ -80,6 +82,11 @@ return static function (ContainerConfigurator $container): void {
     $services->alias(AlertStoreInterface::class, DoctrineAlertStore::class);
     $services->set(DoctrineJobSettingStore::class);
     $services->alias(JobSettingStoreInterface::class, DoctrineJobSettingStore::class);
+
+    // the jobs on the system information page, where the utils bundle has one (8.18)
+    if (interface_exists(SystemCheckInterface::class)) {
+        $services->set(CronCheck::class)->tag('hgabka_utils.system_check');
+    }
 
     // the Sonata roles come from this service id (not from the class name): ROLE_HG_CRON_ADMIN_JOB_{LIST,VIEW,EDIT,ALL}: LIST and VIEW see the jobs and the runs, EDIT runs a job now and turns it on or off
     $services->set('hg_cron.admin.job', CronRunAdmin::class);

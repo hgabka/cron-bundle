@@ -1,4 +1,7 @@
 hg_cron:
+    system_check:
+        label: 'Scheduled jobs'
+        never_ran: 'No job has run yet: the line of the crontab may be missing'
     group: System
     admin:
       label: Scheduled jobs

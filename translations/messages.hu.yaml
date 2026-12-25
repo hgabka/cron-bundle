@@ -1,4 +1,7 @@
 hg_cron:
+    system_check:
+        label: 'Időzített feladatok'
+        never_ran: 'Még egyetlen feladat sem futott: hiányozhat a crontab sora'
     group: Rendszer
     admin:
       label: Időzített feladatok
