@@ -5,7 +5,6 @@ namespace Hgabka\CronBundle\SystemCheck;
 use DateTimeImmutable;
 use Exception;
 use Hgabka\CronBundle\Job\JobStateResolver;
-use Hgabka\CronBundle\Job\JobStatus;
 use Hgabka\UtilsBundle\SystemCheck\CheckResult;
 use Hgabka\UtilsBundle\SystemCheck\CheckStatus;
 use Hgabka\UtilsBundle\SystemCheck\SystemCheckInterface;
