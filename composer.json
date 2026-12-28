@@ -24,7 +24,7 @@
         "doctrine/doctrine-bundle": "^2.11|^3.0",
         "doctrine/orm": "^3.0",
         "dragonmantank/cron-expression": "^3.4",
-        "hgabka/utils-bundle": "^8.16.0",
+        "hgabka/utils-bundle": "^8.21.0",
         "symfony/console": "^7.3|^8.0",
         "symfony/framework-bundle": "^7.3|^8.0",
         "symfony/lock": "^7.3|^8.0",

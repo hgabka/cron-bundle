@@ -5,6 +5,7 @@ namespace Hgabka\CronBundle\SystemCheck;
 use DateTimeImmutable;
 use Exception;
 use Hgabka\CronBundle\Job\JobStateResolver;
+use Hgabka\UtilsBundle\Helper\DateFormats;
 use Hgabka\UtilsBundle\SystemCheck\CheckResult;
 use Hgabka\UtilsBundle\SystemCheck\CheckStatus;
 use Hgabka\UtilsBundle\SystemCheck\SystemCheckInterface;
@@ -45,7 +46,7 @@ final readonly class CronCheck implements SystemCheckInterface
             }
         }
 
-        $value = sprintf('%d', $jobs) . (null === $lastStart ? '' : ', ' . $lastStart->format('Y-m-d H:i'));
+        $value = sprintf('%d', $jobs) . (null === $lastStart ? '' : ', ' . DateFormats::format($lastStart, true));
 
         // nothing has ever run: most likely the line of the crontab is missing
         if (0 < $jobs && null === $lastStart) {

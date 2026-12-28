@@ -22,7 +22,9 @@ class CronRunAdminTest extends TestCase
     {
         $run = new CronRun('hgabka:nodes:cron', 'hgabka:nodes:cron', CronRun::BY_SCHEDULE, new \DateTimeImmutable('2026-12-21 12:44:03'));
 
-        self::assertSame('hgabka:nodes:cron (2026-12-21 12:44)', $this->admin()->toString($run));
+        \Locale::setDefault('hu');
+
+        self::assertSame('hgabka:nodes:cron (2026. december 21. 12:44)', $this->admin()->toString($run));
     }
 
     private function configure(CronRunAdmin $admin): void
