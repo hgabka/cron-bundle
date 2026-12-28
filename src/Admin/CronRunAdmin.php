@@ -8,6 +8,7 @@ use Hgabka\CronBundle\Controller\CronRunAdminController;
 use Hgabka\CronBundle\Entity\CronRun;
 use Hgabka\CronBundle\Job\JobState;
 use Hgabka\CronBundle\Job\JobStateResolver;
+use Hgabka\UtilsBundle\Helper\DateFormats;
 use LogicException;
 use Override;
 use Sonata\AdminBundle\Admin\AbstractAdmin;
@@ -79,7 +80,7 @@ class CronRunAdmin extends AbstractAdmin
     #[Override]
     public function toString(object $object): string
     {
-        return sprintf('%s (%s)', $object->getJob(), $object->getStartedAt()->format('Y-m-d H:i'));
+        return sprintf('%s (%s)', $object->getJob(), DateFormats::format($object->getStartedAt(), true));
     }
 
     #[Override]
