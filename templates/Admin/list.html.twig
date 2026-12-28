@@ -30,8 +30,8 @@
                         <td><strong>{{ state.definition.name }}</strong>{% if state.definition.description %}<br><small class="text-muted">{{ state.definition.description|trans({}, 'messages') }}</small>{% endif %}</td>
                         <td><code>{{ state.definition.schedule }}</code></td>
                         <td><span class="label label-{{ class }}">{{ ('hg_cron.job_status.' ~ state.status.value)|trans({}, 'messages') }}</span>{% if state.overridden %} <small class="text-muted">({{ 'hg_cron.by_admin'|trans({}, 'messages') }})</small>{% endif %}</td>
-                        <td>{% if state.lastRun %}<a href="{{ admin.generateUrl('show', {id: state.lastRun.id}) }}">{{ state.lastRun.startedAt|date('Y-m-d H:i') }}</a>{% else %}-{% endif %}</td>
-                        <td>{% if state.enabled and state.available %}{{ state.nextRun|date('Y-m-d H:i') }}{% else %}-{% endif %}</td>
+                        <td>{% if state.lastRun %}<a href="{{ admin.generateUrl('show', {id: state.lastRun.id}) }}">{{ state.lastRun.startedAt|format_datetime('long', 'short') }}</a>{% else %}-{% endif %}</td>
+                        <td>{% if state.enabled and state.available %}{{ state.nextRun|format_datetime('long', 'short') }}{% else %}-{% endif %}</td>
                         <td class="text-right">
                             {% if admin.hasAccess('edit') %}
                                 {% for route in ['run_now', 'release', 'toggle'] %}{% if (state.available or route == 'toggle') and (route != 'release' or state.running or state.queued) and (route != 'run_now' or state.definition.manual) %}

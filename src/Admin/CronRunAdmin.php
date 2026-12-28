@@ -131,7 +131,7 @@ class CronRunAdmin extends AbstractAdmin
     {
         $list
             ->add('job', null, ['label' => 'hg_cron.label.job', 'sortable' => true])
-            ->add('startedAt', null, ['label' => 'hg_cron.label.started_at', 'sortable' => true, 'format' => 'Y-m-d H:i:s'])
+            ->add('startedAt', null, ['label' => 'hg_cron.label.started_at', 'sortable' => true, 'template' => '@HgabkaCron/Admin/list_datetime.html.twig'])
             ->add('duration', null, ['label' => 'hg_cron.label.duration', 'template' => '@HgabkaCron/Admin/list_duration.html.twig'])
             ->add('status', null, ['label' => 'hg_cron.label.status', 'sortable' => true, 'template' => '@HgabkaCron/Admin/list_status.html.twig'])
             ->add('startedBy', null, ['label' => 'hg_cron.label.started_by', 'template' => '@HgabkaCron/Admin/list_started_by.html.twig'])
@@ -172,8 +172,8 @@ class CronRunAdmin extends AbstractAdmin
             ->with('hg_cron.block.run', ['label' => 'hg_cron.block.run'])
             ->add('job', null, ['label' => 'hg_cron.label.job'])
             ->add('commandLine', null, ['label' => 'hg_cron.label.command_line'])
-            ->add('startedAt', null, ['label' => 'hg_cron.label.started_at', 'format' => 'Y-m-d H:i:s'])
-            ->add('finishedAt', null, ['label' => 'hg_cron.label.finished_at', 'format' => 'Y-m-d H:i:s'])
+            ->add('startedAt', null, ['label' => 'hg_cron.label.started_at', 'template' => '@HgabkaCron/Admin/show_datetime.html.twig'])
+            ->add('finishedAt', null, ['label' => 'hg_cron.label.finished_at', 'template' => '@HgabkaCron/Admin/show_datetime.html.twig'])
             ->add('status', null, ['label' => 'hg_cron.label.status', 'template' => '@HgabkaCron/Admin/list_status.html.twig'])
             ->add('startedBy', null, ['label' => 'hg_cron.label.started_by', 'template' => '@HgabkaCron/Admin/list_started_by.html.twig'])
             ->add('exitCode', null, ['label' => 'hg_cron.label.exit_code'])
