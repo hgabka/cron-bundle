@@ -29,6 +29,7 @@ class TemplateSyntaxTest extends TestCase
     {
         $twig = new Environment(new ArrayLoader());
         $twig->addFilter(new TwigFilter('trans', static fn (mixed $value): mixed => $value));
+        $twig->addFilter(new TwigFilter('format_datetime', static fn (mixed $value): mixed => $value));
         $twig->addFunction(new TwigFunction('csrf_token', static fn (): string => 'token'));
 
         $source = (string) file_get_contents($file);
