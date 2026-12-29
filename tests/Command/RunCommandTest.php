@@ -17,9 +17,15 @@ use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 
+use const PHP_BINARY;
+
+/**
+ * @coversNothing
+ */
 class RunCommandTest extends TestCase
 {
     private InMemoryRunStore $runs;
+
     private CommandTester $tester;
 
     protected function setUp(): void

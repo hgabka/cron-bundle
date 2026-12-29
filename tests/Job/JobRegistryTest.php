@@ -6,6 +6,9 @@ use Hgabka\CronBundle\Job\JobRegistry;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class JobRegistryTest extends TestCase
 {
     private const array MARK = ['name' => 'hgabka:links:check', 'command' => 'hgabka:links:check', 'options' => '', 'schedule' => '30 3 * * *', 'timeout' => 3600, 'enabled' => true, 'requires' => null, 'description' => null, 'source' => 'X'];

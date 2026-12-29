@@ -10,7 +10,7 @@ switch ($command) {
         echo "all fine\n";
         exit(0);
     case 'fail':
-        fwrite(STDERR, "it broke\n");
+        fwrite(\STDERR, "it broke\n");
         exit(3);
     case 'slow':
         sleep(5);

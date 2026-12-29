@@ -13,9 +13,13 @@ use Hgabka\CronBundle\Tests\Support\InMemoryRunStore;
 use Hgabka\UtilsBundle\SystemCheck\CheckStatus;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class CronCheckTest extends TestCase
 {
     private InMemoryRunStore $runs;
+
     private CronCheck $check;
 
     protected function setUp(): void

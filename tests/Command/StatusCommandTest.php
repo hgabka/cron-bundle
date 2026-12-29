@@ -11,23 +11,12 @@ use Hgabka\CronBundle\Tests\Support\InMemoryRunStore;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
+/**
+ * @coversNothing
+ */
 class StatusCommandTest extends TestCase
 {
     private const array NONE = ['options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null, 'manual' => null];
-
-    /**
-     * @param list<string> $excluded
-     */
-    private function tester(array $excluded): CommandTester
-    {
-        $registry = new JobRegistry([], [
-            'app:report' => ['schedule' => '0 6 * * 1'] + self::NONE,
-            'app:cleanup' => ['schedule' => '30 2 * * *'] + self::NONE,
-        ], $excluded);
-        $states = new JobStateResolver($registry, new InMemoryRunStore(), new InMemoryJobSettingStore(), new DueCalculator());
-
-        return new CommandTester(new StatusCommand($states, $registry));
-    }
 
     public function testTheListHoldsTheJobsThatAreNotExcluded(): void
     {
@@ -45,5 +34,19 @@ class StatusCommandTest extends TestCase
 
         self::assertStringContainsString('"app:clenup", which is no job', $tester->getDisplay());
         self::assertStringNotContainsString('"app:cleanup", which is no job', $tester->getDisplay());
+    }
+
+    /**
+     * @param list<string> $excluded
+     */
+    private function tester(array $excluded): CommandTester
+    {
+        $registry = new JobRegistry([], [
+            'app:report' => ['schedule' => '0 6 * * 1'] + self::NONE,
+            'app:cleanup' => ['schedule' => '30 2 * * *'] + self::NONE,
+        ], $excluded);
+        $states = new JobStateResolver($registry, new InMemoryRunStore(), new InMemoryJobSettingStore(), new DueCalculator());
+
+        return new CommandTester(new StatusCommand($states, $registry));
     }
 }
