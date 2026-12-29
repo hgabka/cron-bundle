@@ -9,25 +9,11 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 
 /**
  * The configuration as the extension of the bundle reads it.
+ *
+ * @coversNothing
  */
 class ConfigurationTest extends TestCase
 {
-    /**
-     * @param array<string, mixed> $config
-     */
-    private function load(array $config, bool $debug = false): ContainerBuilder
-    {
-        $container = new ContainerBuilder();
-        $container->setParameter('kernel.environment', 'prod');
-        $container->setParameter('kernel.debug', $debug);
-        $container->setParameter('kernel.project_dir', '/srv/app');
-        $container->setParameter('kernel.logs_dir', '/srv/app/var/log');
-
-        new HgabkaCronBundle()->getContainerExtension()?->load([$config], $container);
-
-        return $container;
-    }
-
     public function testTheNamesOfTheJobsKeepTheirDashes(): void
     {
         $container = $this->load(['jobs' => [
@@ -85,5 +71,21 @@ class ConfigurationTest extends TestCase
     {
         self::assertSame([], $this->load([])->getParameter('hgabka_cron.exclude'));
         self::assertSame(['hgabka:email:send-emails', 'hgabka:links:check --external'], $this->load(['exclude' => ['hgabka:email:send-emails', 'hgabka:links:check --external']])->getParameter('hgabka_cron.exclude'));
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     */
+    private function load(array $config, bool $debug = false): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.environment', 'prod');
+        $container->setParameter('kernel.debug', $debug);
+        $container->setParameter('kernel.project_dir', '/srv/app');
+        $container->setParameter('kernel.logs_dir', '/srv/app/var/log');
+
+        new HgabkaCronBundle()->getContainerExtension()?->load([$config], $container);
+
+        return $container;
     }
 }

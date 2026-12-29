@@ -5,26 +5,11 @@ namespace Hgabka\CronBundle\Tests\Translations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Yaml\Yaml;
 
+/**
+ * @coversNothing
+ */
 class TranslationsTest extends TestCase
 {
-    /**
-     * @return array<string, string> the flat keys
-     */
-    private function keys(string $locale): array
-    {
-        /** @var array<string, mixed> $tree */
-        $tree = Yaml::parseFile(__DIR__ . '/../../translations/messages.' . $locale . '.yaml');
-        $flat = [];
-        $walk = static function (array $node, string $prefix) use (&$walk, &$flat): void {
-            foreach ($node as $key => $value) {
-                is_array($value) ? $walk($value, $prefix . $key . '.') : $flat[$prefix . $key] = (string) $value;
-            }
-        };
-        $walk($tree, '');
-
-        return $flat;
-    }
-
     public function testEveryLocaleHasTheSameKeys(): void
     {
         self::assertEqualsCanonicalizing(array_keys($this->keys('hu')), array_keys($this->keys('en')));
@@ -83,5 +68,23 @@ class TranslationsTest extends TestCase
         }
 
         self::assertSame([], $missing);
+    }
+
+    /**
+     * @return array<string, string> the flat keys
+     */
+    private function keys(string $locale): array
+    {
+        /** @var array<string, mixed> $tree */
+        $tree = Yaml::parseFile(__DIR__ . '/../../translations/messages.' . $locale . '.yaml');
+        $flat = [];
+        $walk = static function (array $node, string $prefix) use (&$walk, &$flat): void {
+            foreach ($node as $key => $value) {
+                is_array($value) ? $walk($value, $prefix . $key . '.') : $flat[$prefix . $key] = (string) $value;
+            }
+        };
+        $walk($tree, '');
+
+        return $flat;
     }
 }

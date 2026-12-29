@@ -11,6 +11,8 @@ use Twig\TwigFunction;
 
 /**
  * Every template of the bundle must at least parse (the filters and functions of Sonata and Symfony are stubs).
+ *
+ * @coversNothing
  */
 class TemplateSyntaxTest extends TestCase
 {

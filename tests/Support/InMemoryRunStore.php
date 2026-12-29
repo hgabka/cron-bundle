@@ -5,6 +5,11 @@ namespace Hgabka\CronBundle\Tests\Support;
 use DateTimeImmutable;
 use Hgabka\CronBundle\Entity\CronRun;
 use Hgabka\CronBundle\Repository\RunStoreInterface;
+use ReflectionProperty;
+
+use function array_slice;
+use function count;
+use function in_array;
 
 /**
  * The runs in an array, for the tests that do not need a database (the Doctrine one is tried in a project).
@@ -18,7 +23,7 @@ class InMemoryRunStore implements RunStoreInterface
 
     public function begin(CronRun $run): void
     {
-        new \ReflectionProperty($run, 'id')->setValue($run, $this->nextId++);
+        new ReflectionProperty($run, 'id')->setValue($run, $this->nextId++);
         $this->runs[] = $run;
     }
 
@@ -66,7 +71,7 @@ class InMemoryRunStore implements RunStoreInterface
     {
         $byJob = [];
         foreach ($this->runs as $run) {
-            if (\in_array($run->getJob(), $jobs, true) && !$run->isQueued()) {
+            if (in_array($run->getJob(), $jobs, true) && !$run->isQueued()) {
                 $byJob[$run->getJob()] = $run;
             }
         }
@@ -87,7 +92,7 @@ class InMemoryRunStore implements RunStoreInterface
 
     public function history(string $job, int $limit = 50): array
     {
-        return \array_slice(array_values(array_filter(array_reverse($this->runs), static fn (CronRun $run): bool => $run->getJob() === $job)), 0, $limit);
+        return array_slice(array_values(array_filter(array_reverse($this->runs), static fn (CronRun $run): bool => $run->getJob() === $job)), 0, $limit);
     }
 
     public function release(string $job, DateTimeImmutable $now): int
@@ -129,9 +134,9 @@ class InMemoryRunStore implements RunStoreInterface
             }
         }
         $kept = array_values(array_filter($this->runs, static fn (CronRun $run): bool => $run->isRunning()
-            || \in_array($run, $last, true)
+            || in_array($run, $last, true)
             || $run->getStartedAt() >= (CronRun::STATUS_OK === $run->getStatus() ? $successBefore : $before)));
-        $removed = \count($this->runs) - \count($kept);
+        $removed = count($this->runs) - count($kept);
         $this->runs = $kept;
 
         return $removed;

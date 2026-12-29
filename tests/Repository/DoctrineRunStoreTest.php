@@ -8,19 +8,11 @@ use Hgabka\CronBundle\Repository\DoctrineJobSettingStore;
 use Hgabka\CronBundle\Repository\DoctrineRunStore;
 use Hgabka\CronBundle\Tests\Support\OrmTestCase;
 
+/**
+ * @coversNothing
+ */
 class DoctrineRunStoreTest extends OrmTestCase
 {
-    private function makeRun(DoctrineRunStore $store, string $job, string $at, string $status = CronRun::STATUS_RUNNING): CronRun
-    {
-        $run = new CronRun($job, $job, CronRun::BY_SCHEDULE, new DateTimeImmutable($at));
-        $store->begin($run);
-        if (CronRun::STATUS_RUNNING !== $status) {
-            $store->finish($run, $status, CronRun::STATUS_OK === $status ? 0 : 1, 'out', new DateTimeImmutable($at . ' +5 seconds'));
-        }
-
-        return $run;
-    }
-
     public function testFinishRecordsTheEnd(): void
     {
         $store = new DoctrineRunStore($this->em);
@@ -190,5 +182,16 @@ class DoctrineRunStoreTest extends OrmTestCase
         $this->em->clear();
         self::assertCount(2, $store->history('often'));
         self::assertCount(2, $store->history('rarely'));
+    }
+
+    private function makeRun(DoctrineRunStore $store, string $job, string $at, string $status = CronRun::STATUS_RUNNING): CronRun
+    {
+        $run = new CronRun($job, $job, CronRun::BY_SCHEDULE, new DateTimeImmutable($at));
+        $store->begin($run);
+        if (CronRun::STATUS_RUNNING !== $status) {
+            $store->finish($run, $status, CronRun::STATUS_OK === $status ? 0 : 1, 'out', new DateTimeImmutable($at . ' +5 seconds'));
+        }
+
+        return $run;
     }
 }

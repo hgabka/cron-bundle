@@ -12,9 +12,13 @@ use Hgabka\CronBundle\Tests\Support\InMemoryJobSettingStore;
 use Hgabka\CronBundle\Tests\Support\InMemoryRunStore;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class JobStateResolverTest extends TestCase
 {
     private InMemoryRunStore $runs;
+
     private JobStateResolver $resolver;
 
     protected function setUp(): void
@@ -22,11 +26,6 @@ class JobStateResolverTest extends TestCase
         $this->runs = new InMemoryRunStore();
         $registry = new JobRegistry([], ['app:report' => ['schedule' => '0 * * * *', 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null]]);
         $this->resolver = new JobStateResolver($registry, $this->runs, new InMemoryJobSettingStore(), new DueCalculator());
-    }
-
-    private function jobStatus(): JobStatus
-    {
-        return $this->resolver->states(new DateTimeImmutable('2026-12-21 10:30:00'))['app:report']->status;
     }
 
     public function testAJobThatNeverRan(): void
@@ -59,5 +58,10 @@ class JobStateResolverTest extends TestCase
         $this->runs->finish($failed, CronRun::STATUS_FAILED, 1, null, new DateTimeImmutable('2026-12-21 10:00:09'));
 
         self::assertSame(JobStatus::Failed, $this->jobStatus());
+    }
+
+    private function jobStatus(): JobStatus
+    {
+        return $this->resolver->states(new DateTimeImmutable('2026-12-21 10:30:00'))['app:report']->status;
     }
 }

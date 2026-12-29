@@ -21,11 +21,15 @@ use Symfony\Component\Lock\Store\InMemoryStore;
 
 /**
  * Before the migration has made the tables, the commands say so, they do not end in the exception of the database.
+ *
+ * @coversNothing
  */
 class MissingTablesTest extends OrmTestCase
 {
     private DoctrineRunStore $runs;
+
     private JobRegistry $registry;
+
     private JobStateResolver $states;
 
     protected function setUp(): void

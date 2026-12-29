@@ -5,26 +5,32 @@ namespace Hgabka\CronBundle\Tests\Run;
 use DateTimeImmutable;
 use Hgabka\CronBundle\Alert\AlertChecker;
 use Hgabka\CronBundle\Entity\CronRun;
-use Hgabka\CronBundle\Repository\DoctrineAlertStore;
-use Hgabka\CronBundle\Tests\Support\RecordingNotifier;
 use Hgabka\CronBundle\Job\JobRegistry;
 use Hgabka\CronBundle\Job\JobStateResolver;
+use Hgabka\CronBundle\Repository\DoctrineAlertStore;
 use Hgabka\CronBundle\Repository\DoctrineJobSettingStore;
 use Hgabka\CronBundle\Repository\DoctrineRunStore;
 use Hgabka\CronBundle\Run\JobRunner;
 use Hgabka\CronBundle\Run\ProcessFactory;
 use Hgabka\CronBundle\Schedule\DueCalculator;
 use Hgabka\CronBundle\Tests\Support\OrmTestCase;
+use Hgabka\CronBundle\Tests\Support\RecordingNotifier;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
 
+use const PHP_BINARY;
+
 /**
  * The runner with real processes (the fake console of tests/Fixtures) and a real database.
+ *
+ * @coversNothing
  */
 class JobRunnerTest extends OrmTestCase
 {
     private DoctrineRunStore $runs;
+
     private DoctrineJobSettingStore $settings;
+
     private LockFactory $locks;
 
     protected function setUp(): void
@@ -33,29 +39,6 @@ class JobRunnerTest extends OrmTestCase
         $this->runs = new DoctrineRunStore($this->em);
         $this->settings = new DoctrineJobSettingStore($this->em);
         $this->locks = new LockFactory(new InMemoryStore());
-    }
-
-    /**
-     * @param array<string, array<string, mixed>> $jobs name => settings (command is the name)
-     */
-    private function runner(array $jobs, int $outputLimit = 8192, ?AlertChecker $alerts = null): JobRunner
-    {
-        $configured = [];
-        foreach ($jobs as $name => $job) {
-            $configured[$name] = $job + ['schedule' => '* * * * *', 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null, 'manual' => null];
-        }
-        $due = new DueCalculator();
-
-        return new JobRunner(
-            new JobStateResolver(new JobRegistry([], $configured), $this->runs, $this->settings, $due),
-            $this->runs,
-            $due,
-            new ProcessFactory(__DIR__ . '/../Fixtures/console.php', __DIR__, [], PHP_BINARY),
-            $this->locks,
-            $outputLimit,
-            30,
-            $alerts,
-        );
     }
 
     public function testADueJobRunsAndIsRecorded(): void
@@ -145,14 +128,6 @@ class JobRunnerTest extends OrmTestCase
         $this->runs->release('ok', new DateTimeImmutable());
 
         self::assertCount(1, $runner->runDue(new DateTimeImmutable()));
-    }
-
-    private function request(string $job, string $at = 'now'): CronRun
-    {
-        $run = CronRun::queued($job, $job, new DateTimeImmutable($at));
-        $this->runs->begin($run);
-
-        return $run;
     }
 
     public function testARequestOfTheAdminBecomesTheRunWithoutAnotherRecord(): void
@@ -296,5 +271,36 @@ class JobRunnerTest extends OrmTestCase
         $this->em->clear();
 
         self::assertSame(CronRun::STATUS_CRASHED, $this->runs->history('gone')[0]->getStatus());
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $jobs name => settings (command is the name)
+     */
+    private function runner(array $jobs, int $outputLimit = 8192, ?AlertChecker $alerts = null): JobRunner
+    {
+        $configured = [];
+        foreach ($jobs as $name => $job) {
+            $configured[$name] = $job + ['schedule' => '* * * * *', 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null, 'manual' => null];
+        }
+        $due = new DueCalculator();
+
+        return new JobRunner(
+            new JobStateResolver(new JobRegistry([], $configured), $this->runs, $this->settings, $due),
+            $this->runs,
+            $due,
+            new ProcessFactory(__DIR__ . '/../Fixtures/console.php', __DIR__, [], PHP_BINARY),
+            $this->locks,
+            $outputLimit,
+            30,
+            $alerts,
+        );
+    }
+
+    private function request(string $job, string $at = 'now'): CronRun
+    {
+        $run = CronRun::queued($job, $job, new DateTimeImmutable($at));
+        $this->runs->begin($run);
+
+        return $run;
     }
 }

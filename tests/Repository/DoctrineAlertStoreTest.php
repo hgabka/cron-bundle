@@ -6,6 +6,9 @@ use DateTimeImmutable;
 use Hgabka\CronBundle\Repository\DoctrineAlertStore;
 use Hgabka\CronBundle\Tests\Support\OrmTestCase;
 
+/**
+ * @coversNothing
+ */
 class DoctrineAlertStoreTest extends OrmTestCase
 {
     public function testMarkRenewAndClear(): void

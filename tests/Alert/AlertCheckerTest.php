@@ -17,10 +17,15 @@ use Hgabka\CronBundle\Tests\Support\RecordingNotifier;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\EventDispatcher\EventDispatcher;
 
+/**
+ * @coversNothing
+ */
 class AlertCheckerTest extends TestCase
 {
     private InMemoryAlertStore $store;
+
     private RecordingNotifier $notifier;
+
     private DateTimeImmutable $now;
 
     protected function setUp(): void
@@ -28,29 +33,6 @@ class AlertCheckerTest extends TestCase
         $this->store = new InMemoryAlertStore();
         $this->notifier = new RecordingNotifier();
         $this->now = new DateTimeImmutable('2026-12-21 13:05:00');
-    }
-
-    private function checker(bool $enabled = true, array $exclude = []): AlertChecker
-    {
-        return new AlertChecker($this->store, $this->notifier, new DueCalculator(), $enabled, $exclude);
-    }
-
-    private function makeRun(string $status, ?int $exitCode = 1): CronRun
-    {
-        $run = new CronRun('app:report', 'app:report', CronRun::BY_SCHEDULE, new DateTimeImmutable('2026-12-21 13:00:03'));
-        $run->finish($status, $exitCode, 'the output, with a secret', new DateTimeImmutable('2026-12-21 13:00:09'));
-
-        return $run;
-    }
-
-    /**
-     * @return array<string, JobState>
-     */
-    private function states(JobStatus $status, ?CronRun $last = null, string $name = 'app:report'): array
-    {
-        $job = new JobDefinition($name, $name, '', '0 * * * *', 3600, true);
-
-        return [$name => new JobState($job, true, false, true, $last, null, $status, new DateTimeImmutable('2026-12-21 14:00:00'))];
     }
 
     public function testAFailureIsToldOnce(): void
@@ -191,5 +173,28 @@ class AlertCheckerTest extends TestCase
 
         self::assertSame([JobAlert::FAILED, 'recovered app:report'], $events);
         self::assertSame([], $this->notifier->kinds());
+    }
+
+    private function checker(bool $enabled = true, array $exclude = []): AlertChecker
+    {
+        return new AlertChecker($this->store, $this->notifier, new DueCalculator(), $enabled, $exclude);
+    }
+
+    private function makeRun(string $status, ?int $exitCode = 1): CronRun
+    {
+        $run = new CronRun('app:report', 'app:report', CronRun::BY_SCHEDULE, new DateTimeImmutable('2026-12-21 13:00:03'));
+        $run->finish($status, $exitCode, 'the output, with a secret', new DateTimeImmutable('2026-12-21 13:00:09'));
+
+        return $run;
+    }
+
+    /**
+     * @return array<string, JobState>
+     */
+    private function states(JobStatus $status, ?CronRun $last = null, string $name = 'app:report'): array
+    {
+        $job = new JobDefinition($name, $name, '', '0 * * * *', 3600, true);
+
+        return [$name => new JobState($job, true, false, true, $last, null, $status, new DateTimeImmutable('2026-12-21 14:00:00'))];
     }
 }

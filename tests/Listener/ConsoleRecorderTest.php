@@ -14,11 +14,15 @@ use Symfony\Component\Console\Event\ConsoleTerminateEvent;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Output\NullOutput;
 
+/**
+ * @coversNothing
+ */
 class ConsoleRecorderTest extends OrmTestCase
 {
     private const array NONE = ['schedule' => null, 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null];
 
     private DoctrineRunStore $runs;
+
     private ConsoleRecorder $recorder;
 
     protected function setUp(): void
@@ -35,18 +39,6 @@ class ConsoleRecorderTest extends OrmTestCase
     protected function tearDown(): void
     {
         putenv(ProcessFactory::RUN_ENV);
-    }
-
-    /** the command typed in a crontab or a terminal, from start to end */
-    private function typed(string $line, int $exitCode = 0): void
-    {
-        $tokens = explode(' ', $line);
-        $command = new Command($tokens[0]);
-        $input = new ArgvInput(['bin/console', ...$tokens]);
-        $output = new NullOutput();
-
-        $this->recorder->onCommand(new ConsoleCommandEvent($command, $input, $output));
-        $this->recorder->onTerminate(new ConsoleTerminateEvent($command, $input, $output, $exitCode));
     }
 
     public function testACrontabRunIsRecorded(): void
@@ -97,5 +89,17 @@ class ConsoleRecorderTest extends OrmTestCase
         $this->typed('hgabka:cron:run');
 
         self::assertSame([], $this->em->getRepository(CronRun::class)->findAll());
+    }
+
+    /** the command typed in a crontab or a terminal, from start to end */
+    private function typed(string $line, int $exitCode = 0): void
+    {
+        $tokens = explode(' ', $line);
+        $command = new Command($tokens[0]);
+        $input = new ArgvInput(['bin/console', ...$tokens]);
+        $output = new NullOutput();
+
+        $this->recorder->onCommand(new ConsoleCommandEvent($command, $input, $output));
+        $this->recorder->onTerminate(new ConsoleTerminateEvent($command, $input, $output, $exitCode));
     }
 }

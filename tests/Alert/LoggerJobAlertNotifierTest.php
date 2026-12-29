@@ -10,16 +10,11 @@ use Hgabka\CronBundle\Job\JobDefinition;
 use Hgabka\LoggerBundle\Helper\ExceptionNotifier;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * @coversNothing
+ */
 class LoggerJobAlertNotifierTest extends TestCase
 {
-    private function alert(): JobAlert
-    {
-        $run = new CronRun('hgabka:links:check', 'hgabka:links:check', CronRun::BY_SCHEDULE, new DateTimeImmutable('2026-12-21 03:30:01'));
-        $run->finish(CronRun::STATUS_FAILED, 3, null, new DateTimeImmutable('2026-12-21 03:30:05'));
-
-        return new JobAlert(new JobDefinition('hgabka:links:check', 'hgabka:links:check', '', '30 3 * * *', 3600, true), JobAlert::FAILED, $run);
-    }
-
     public function testTheNoticeGoesByTheWarningMailOfTheLogger(): void
     {
         $logger = $this->createMock(ExceptionNotifier::class);
@@ -63,5 +58,13 @@ class LoggerJobAlertNotifierTest extends TestCase
         );
 
         new LoggerJobAlertNotifier($logger)->notify(new JobAlert($job, JobAlert::OVERDUE, null, new DateTimeImmutable('2026-12-21 13:00:00')));
+    }
+
+    private function alert(): JobAlert
+    {
+        $run = new CronRun('hgabka:links:check', 'hgabka:links:check', CronRun::BY_SCHEDULE, new DateTimeImmutable('2026-12-21 03:30:01'));
+        $run->finish(CronRun::STATUS_FAILED, 3, null, new DateTimeImmutable('2026-12-21 03:30:05'));
+
+        return new JobAlert(new JobDefinition('hgabka:links:check', 'hgabka:links:check', '', '30 3 * * *', 3600, true), JobAlert::FAILED, $run);
     }
 }
