@@ -277,3 +277,11 @@ A tárolós és a runner tesztek memóriabeli SQLite-ot használnak (`pdo_sqlite
 ## 8.16.0: a feladatok a rendszerállapot oldalon
 
 A `hgabka/utils-bundle` 8.18 rendszerállapot oldalán (`hgabka_utils.system_info`) megjelenik a bekapcsolt feladatok száma, az utolsó indulás és a hibás vagy elmaradt feladatok neve. Beállítani nem kell. A `/health` végpontot nem befolyásolja.
+
+## 8.16.2
+
+- Az admin listáin a dátumok a nyelv szerinti formában jelennek meg.
+
+## 8.17.0
+
+- Az admin és a rendszerállapot oldal dátumai a `hgabka/utils-bundle` 8.21 közös formátumában (a nyelv hosszú dátuma) jelennek meg.
