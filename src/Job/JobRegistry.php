@@ -21,8 +21,8 @@ class JobRegistry
     private array $matchedExclusions = [];
 
     /**
-     * @param list<array{name: string, command: string, options: string, schedule: string, timeout: int, enabled: bool, requires: null|string, description: null|string, source: string, manual?: bool}> $marked
-     * @param array<string, array{schedule: null|string, options: null|string, timeout: null|int, enabled: null|bool, command: null|string, description: null|string, manual?: null|bool}>               $configured
+     * @param list<array{name: string, command: string, options: string, schedule: string, timeout: int, enabled: bool, requires: null|string, description: null|string, source: string, manual?: bool, title?: null|string}> $marked
+     * @param array<string, array{schedule: null|string, options: null|string, timeout: null|int, enabled: null|bool, command: null|string, description: null|string, manual?: null|bool, title?: null|string}>               $configured
      */
     public function __construct(
         private readonly array $marked = [],
@@ -52,7 +52,7 @@ class JobRegistry
             if (isset($jobs[$mark['name']])) {
                 throw new LogicException(sprintf('The cron job "%s" is declared twice (%s and %s): give one of them a name.', $mark['name'], $jobs[$mark['name']]->source, $mark['source']));
             }
-            $jobs[$mark['name']] = new JobDefinition($mark['name'], $mark['command'], $mark['options'], $mark['schedule'], $mark['timeout'], $mark['enabled'], $mark['requires'], $mark['description'], $mark['source'], $mark['manual'] ?? true);
+            $jobs[$mark['name']] = new JobDefinition($mark['name'], $mark['command'], $mark['options'], $mark['schedule'], $mark['timeout'], $mark['enabled'], $mark['requires'], $mark['description'], $mark['source'], $mark['manual'] ?? true, $mark['title'] ?? null);
         }
 
         foreach ($this->configured as $name => $config) {
@@ -61,7 +61,7 @@ class JobRegistry
                 continue;
             }
             if (isset($jobs[$name])) {
-                $jobs[$name] = $jobs[$name]->with($config['schedule'], $config['options'], $config['timeout'], $config['enabled'], $config['description'], $config['manual'] ?? null);
+                $jobs[$name] = $jobs[$name]->with($config['schedule'], $config['options'], $config['timeout'], $config['enabled'], $config['description'], $config['manual'] ?? null, $config['title'] ?? null);
 
                 continue;
             }
@@ -71,7 +71,7 @@ class JobRegistry
             if (null === $config['schedule']) {
                 throw new LogicException(sprintf('The cron job "%s" is not declared by a command: give it a schedule (hgabka_cron: jobs: "%s": { schedule: "0 * * * *" }), or check the name.', $name, $name));
             }
-            $jobs[$name] = new JobDefinition($name, $command, $config['options'] ?? '', $config['schedule'], $config['timeout'] ?? 3600, $config['enabled'] ?? true, null, $config['description'], 'config', $config['manual'] ?? true);
+            $jobs[$name] = new JobDefinition($name, $command, $config['options'] ?? '', $config['schedule'], $config['timeout'] ?? 3600, $config['enabled'] ?? true, null, $config['description'], 'config', $config['manual'] ?? true, $config['title'] ?? null);
         }
 
         foreach ($jobs as $job) {

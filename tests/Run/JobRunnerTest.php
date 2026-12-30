@@ -263,6 +263,21 @@ class JobRunnerTest extends OrmTestCase
         self::assertTrue($result->isOk());
     }
 
+    public function testRunJobTakesTheWaitingRequest(): void
+    {
+        $runner = $this->runner(['ok' => ['schedule' => '0 0 1 1 *']]);
+        $job = new JobRegistry([], ['ok' => ['schedule' => '0 0 1 1 *', 'enabled' => true, 'options' => null, 'timeout' => null, 'command' => null, 'description' => null]])->get('ok');
+        self::assertNotNull($job);
+        $this->runs->begin(CronRun::queued('ok', 'ok', new DateTimeImmutable()));
+
+        $result = $runner->runJob($job);
+
+        self::assertNotNull($result);
+        self::assertTrue($result->isOk());
+        self::assertSame([], $this->runs->queued());
+        self::assertCount(1, $this->runs->history('ok'));
+    }
+
     public function testStaleRunsAreClosedAsCrashed(): void
     {
         $this->runs->begin(new CronRun('gone', 'gone', CronRun::BY_SCHEDULE, new DateTimeImmutable('-2 days')));

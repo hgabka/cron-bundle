@@ -59,6 +59,7 @@ readonly class CronJobPass implements CompilerPassInterface
                     'description' => $mark->description,
                     'source' => $class,
                     'manual' => $mark->manual,
+                    'title' => $mark->title,
                 ];
             }
         }

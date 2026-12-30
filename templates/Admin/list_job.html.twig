@@ -1,0 +1,2 @@
+{% extends '@SonataAdmin/CRUD/base_list_field.html.twig' %}
+{% block field %}<span title="{{ value }}">{{ admin.getJobLabel(value)|trans({}, 'messages') }}</span>{% endblock %}

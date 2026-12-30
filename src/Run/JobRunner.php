@@ -116,7 +116,8 @@ readonly class JobRunner
     }
 
     /**
-     * One job now, whatever its schedule (and whether it is on): by hand.
+     * One job now, whatever its schedule (and whether it is on): by hand. A request of the admin that is waiting
+     * for the runner is answered by this run, so the job does not run once more in the next round.
      *
      * @param null|callable(string): void $log
      *
@@ -130,7 +131,16 @@ readonly class JobRunner
      */
     public function runJob(JobDefinition $job, ?callable $log = null): ?RunResult
     {
-        $entry = $this->start($job, CronRun::BY_HAND, $log);
+        $request = null;
+        foreach ($this->runs->queued() as $queued) {
+            if ($queued->getJob() === $job->name) {
+                $request = $queued;
+
+                break;
+            }
+        }
+
+        $entry = $this->start($job, CronRun::BY_HAND, $log, $request);
 
         return null === $entry ? null : ($this->wait([$entry], $log)[0] ?? null);
     }

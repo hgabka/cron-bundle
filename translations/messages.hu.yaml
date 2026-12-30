@@ -5,6 +5,7 @@ hg_cron:
     group: Rendszer
     admin:
       label: Időzített feladatok
+    auto_refresh: Automatikus frissítés
     jobs: Feladatok
     block:
       run: Futás

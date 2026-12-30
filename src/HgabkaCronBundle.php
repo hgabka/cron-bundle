@@ -105,6 +105,7 @@ class HgabkaCronBundle extends AbstractBundle
                             ->integerNode('timeout')->defaultNull()->min(1)->end()
                             ->booleanNode('enabled')->defaultNull()->end()
                             ->scalarNode('description')->defaultNull()->end()
+                            ->scalarNode('title')->info('a short name for people, shown instead of the command (a translation key of "messages", or a text)')->defaultNull()->end()
                             ->booleanNode('manual')->info('false: the job may not be run by hand ("run now", hgabka:cron:run --job without --force)')->defaultNull()->end()
                         ->end()
                     ->end()
