@@ -56,16 +56,16 @@ class CronRunAdminController extends CRUDController
         $state = $this->states->states(new DateTimeImmutable())[$job->name];
 
         if (!$job->manual) {
-            $this->addFlash('sonata_flash_error', $this->trans('hg_cron.flash.manual_forbidden', ['%job%' => $job->name]));
+            $this->addFlash('sonata_flash_error', $this->trans('hg_cron.flash.manual_forbidden', ['%job%' => $this->trans($job->label())]));
         } elseif (!$job->isAvailable()) {
             $this->addFlash('sonata_flash_error', $this->trans('hg_cron.flash.unavailable'));
         } elseif (null !== $state->running) {
             $this->addFlash('sonata_flash_info', $this->trans('hg_cron.flash.running'));
         } elseif ($state->queued) {
-            $this->addFlash('sonata_flash_info', $this->trans('hg_cron.flash.already_queued', ['%job%' => $job->name]));
+            $this->addFlash('sonata_flash_info', $this->trans('hg_cron.flash.already_queued', ['%job%' => $this->trans($job->label())]));
         } else {
             $this->runs->begin(CronRun::queued($job->name, $job->commandLine(), new DateTimeImmutable()));
-            $this->addFlash('sonata_flash_success', $this->trans('hg_cron.flash.queued', ['%job%' => $job->name]));
+            $this->addFlash('sonata_flash_success', $this->trans('hg_cron.flash.queued', ['%job%' => $this->trans($job->label())]));
         }
 
         return $this->backToList();
@@ -84,7 +84,7 @@ class CronRunAdminController extends CRUDController
         $job = $this->job($request, 'edit');
         $closed = $this->runs->release($job->name, new DateTimeImmutable());
 
-        $this->addFlash($closed > 0 ? 'sonata_flash_success' : 'sonata_flash_info', $this->trans($closed > 0 ? 'hg_cron.flash.released' : 'hg_cron.flash.nothing_to_release', ['%job%' => $job->name]));
+        $this->addFlash($closed > 0 ? 'sonata_flash_success' : 'sonata_flash_info', $this->trans($closed > 0 ? 'hg_cron.flash.released' : 'hg_cron.flash.nothing_to_release', ['%job%' => $this->trans($job->label())]));
 
         return $this->backToList();
     }
@@ -104,7 +104,7 @@ class CronRunAdminController extends CRUDController
 
         // the opposite of what is now; when that is what the configuration says, the override goes away
         $this->settings->set($job->name, $enabled === $job->enabled ? !$enabled : null);
-        $this->addFlash('sonata_flash_success', $this->trans($enabled ? 'hg_cron.flash.disabled' : 'hg_cron.flash.enabled', ['%job%' => $job->name]));
+        $this->addFlash('sonata_flash_success', $this->trans($enabled ? 'hg_cron.flash.disabled' : 'hg_cron.flash.enabled', ['%job%' => $this->trans($job->label())]));
 
         return $this->backToList();
     }

@@ -32,10 +32,18 @@ final readonly class JobDefinition
         public string $source = 'config',
         /** whether it may be run by hand ("run now", hgabka:cron:run --job) */
         public bool $manual = true,
+        /** a short name for people; a translation key or a text */
+        public ?string $title = null,
     ) {
         if (1 !== preg_match('/^[A-Za-z0-9][A-Za-z0-9:_\-\.]*$/', $command)) {
             throw new InvalidArgumentException(sprintf('"%s" is not the name of a console command.', $command));
         }
+    }
+
+    /** what people see: the title, or the name of the job without one */
+    public function label(): string
+    {
+        return null === $this->title || '' === $this->title ? $this->name : $this->title;
     }
 
     /** the command and the options as they are typed: "hgabka:links:check --external" */
@@ -65,7 +73,7 @@ final readonly class JobDefinition
     /**
      * @throws InvalidArgumentException
      */
-    public function with(?string $schedule = null, ?string $options = null, ?int $timeout = null, ?bool $enabled = null, ?string $description = null, ?bool $manual = null): self
+    public function with(?string $schedule = null, ?string $options = null, ?int $timeout = null, ?bool $enabled = null, ?string $description = null, ?bool $manual = null, ?string $title = null): self
     {
         return new self(
             $this->name,
@@ -78,6 +86,7 @@ final readonly class JobDefinition
             $description ?? $this->description,
             $this->source,
             $manual ?? $this->manual,
+            $title ?? $this->title,
         );
     }
 }

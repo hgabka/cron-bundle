@@ -94,4 +94,15 @@ class JobRegistryTest extends TestCase
         self::assertSame('links', $registry->match('hgabka:links:check', ['hgabka:links:check'])?->name);
         self::assertNull($registry->match('other', []));
     }
+
+    public function testAJobIsShownByItsTitleOrByItsNameWithoutOne(): void
+    {
+        $jobs = new JobRegistry([], [
+            'app:cleanup' => ['schedule' => '@daily', 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null, 'title' => 'Takarítás'],
+            'app:other' => ['schedule' => '@daily', 'options' => null, 'timeout' => null, 'enabled' => null, 'command' => null, 'description' => null],
+        ])->all();
+
+        self::assertSame('Takarítás', $jobs['app:cleanup']->label());
+        self::assertSame('app:other', $jobs['app:other']->label());
+    }
 }

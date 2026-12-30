@@ -26,7 +26,7 @@ A migráció **a cron-sor előtt** fusson le (a deploy része legyen). Amíg a t
 
 Végül a cron beállítása, lásd a következő szakaszt.
 
-Szükséges: `hgabka/utils-bundle` (8.16-tól, az `#[AsCronJob]` attribútum itt él); a hiba-értesítéshez `hgabka/logger-bundle` 8.11-től, Doctrine ORM, `symfony/lock`, `symfony/process`. Az admin Sonata-t igényel.
+Szükséges: `hgabka/utils-bundle` (8.23-tól, az `#[AsCronJob]` attribútum itt él); a hiba-értesítéshez `hgabka/logger-bundle` 8.11-től, Doctrine ORM, `symfony/lock`, `symfony/process`. Az admin Sonata-t igényel.
 
 ## Mit kell cronra tenni
 
@@ -93,7 +93,7 @@ use Hgabka\UtilsBundle\Attribute\AsCronJob;
 class ReportCommand extends Command
 ```
 
-Az attribútum paraméterei: `schedule` (cron-kifejezés, kötelező), `options` (a parancs kapcsolói, pl. `--external`), `name` (a feladat neve; alapból a parancs és a kapcsolói), `timeout` (másodperc, alapból 3600), `enabled`, `requires` (egy osztály, amely nélkül a feladat nem elérhető), `manual` (alapból `true`; `false`: a feladat kézzel nem futtatható, lásd lent), `description` (az admin listában látszik; fordítási kulcs is lehet a `messages` doménben, ekkor lefordítva jelenik meg, egyébként a szöveg magát mutatja).
+Az attribútum paraméterei: `schedule` (cron-kifejezés, kötelező), `options` (a parancs kapcsolói, pl. `--external`), `name` (a feladat neve; alapból a parancs és a kapcsolói), `timeout` (másodperc, alapból 3600), `enabled`, `title` (rövid, embereknek szóló cím: az admin ezt mutatja a parancs helyett; fordítási kulcs vagy szöveg, a `hgabka/utils-bundle` 8.23-tól), `requires` (egy osztály, amely nélkül a feladat nem elérhető), `manual` (alapból `true`; `false`: a feladat kézzel nem futtatható, lásd lent), `description` (az admin listában látszik; fordítási kulcs is lehet a `messages` doménben, ekkor lefordítva jelenik meg, egyébként a szöveg magát mutatja).
 
 ### Konfiguráció
 
@@ -120,7 +120,8 @@ hgabka_cron:
             command: app:cleanup       # alapból a feladat neve
             options: '--days=30'
             timeout: 600
-            description: Takarítás
+            title: Takarítás           # az adminban a parancs helyett ez látszik
+            description: A 30 napnál régebbi fájlok törlése
         app:invoicing:
             manual: false              # kézzel nem futtatható
 ```
@@ -285,3 +286,9 @@ A `hgabka/utils-bundle` 8.18 rendszerállapot oldalán (`hgabka_utils.system_inf
 ## 8.17.0
 
 - Az admin és a rendszerállapot oldal dátumai a `hgabka/utils-bundle` 8.21 közös formátumában (a nyelv hosszú dátuma) jelennek meg.
+
+## 8.18.0
+
+- Az admin oldal magától frissül: a feladatok és a futások táblázata 3 másodpercenként, ha valami fut vagy sorban áll, egyébként 20 másodpercenként. Háttérben lévő fülön nem kérdez le, az oldal tetején kikapcsolható.
+- A feladatoknak címe lehet (`title` az `#[AsCronJob]`-ban vagy a YAML-ban): az admin ezt mutatja a parancsnév helyett. Cím nélkül a parancsnév látszik.
+- Javítás: a `hgabka:cron:run --job=…` az adott feladat sorban álló kérését hajtja végre, nem indít mellé újat.

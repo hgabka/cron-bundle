@@ -5,6 +5,7 @@ hg_cron:
     group: System
     admin:
       label: Scheduled jobs
+    auto_refresh: Refresh automatically
     jobs: Jobs
     block:
       run: Run

@@ -1,0 +1,98 @@
+{# Fetches the page again now and then and swaps the two tables, so the states stay fresh without reloading #}
+<script>
+(function () {
+    var parts = ['hg-cron-jobs', 'hg-cron-history'];
+    var toggle = document.getElementById('hg-cron-auto-refresh');
+    var key = 'hg_cron.auto_refresh';
+    var timer = null;
+    var loading = false;
+
+    if (!toggle || !window.fetch) {
+        return;
+    }
+
+    // a CSRF token looks different in every response: it does not count as a change
+    function comparable(element) {
+        return element.innerHTML.replace(/name="_token" value="[^"]*"/g, '');
+    }
+
+    // what the server sent last time: the scripts of Sonata change the elements on the page
+    var seen = {};
+    parts.forEach(function (id) {
+        seen[id] = null;
+    });
+
+    function busy(element) {
+        return element.contains(document.activeElement) && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName)
+            || null !== document.querySelector('.select2-container--open, .select2-dropdown-open');
+    }
+
+    function swap(page) {
+        parts.forEach(function (id) {
+            var current = document.getElementById(id);
+            var fresh = page.getElementById(id);
+            var content = comparable(fresh);
+
+            if (content === seen[id] || busy(current)) {
+                return;
+            }
+
+            seen[id] = content;
+            current.innerHTML = fresh.innerHTML;
+            current.setAttribute('data-active', fresh.getAttribute('data-active') || '0');
+
+            if (window.Admin && window.Admin.shared_setup) {
+                window.Admin.shared_setup(current);
+            }
+        });
+    }
+
+    function schedule() {
+        clearTimeout(timer);
+        if (toggle.checked && !document.hidden) {
+            var active = '1' === document.getElementById('hg-cron-jobs').getAttribute('data-active');
+            timer = setTimeout(refresh, active ? 3000 : 20000);
+        }
+    }
+
+    function refresh() {
+        if (loading) {
+            return;
+        }
+        loading = true;
+
+        fetch(window.location.href, {credentials: 'same-origin', cache: 'no-store'})
+            .then(function (response) {
+                return response.text();
+            })
+            .then(function (html) {
+                var page = new DOMParser().parseFromString(html, 'text/html');
+                // logged out, or an error page: leave what is on the screen and stop asking
+                if (!page.getElementById('hg-cron-jobs')) {
+                    toggle.checked = false;
+
+                    return;
+                }
+                swap(page);
+            })
+            .catch(function () {
+                // the network is gone for a moment: the next round tries again
+            })
+            .then(function () {
+                loading = false;
+                schedule();
+            });
+    }
+
+    toggle.checked = '0' !== window.localStorage.getItem(key);
+    toggle.addEventListener('change', function () {
+        window.localStorage.setItem(key, toggle.checked ? '1' : '0');
+        toggle.checked ? refresh() : clearTimeout(timer);
+    });
+    document.addEventListener('visibilitychange', function () {
+        !document.hidden && toggle.checked ? refresh() : clearTimeout(timer);
+    });
+
+    schedule();
+}());
+</script>

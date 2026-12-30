@@ -6,6 +6,7 @@ use DateTimeImmutable;
 use Exception;
 use Hgabka\CronBundle\Controller\CronRunAdminController;
 use Hgabka\CronBundle\Entity\CronRun;
+use Hgabka\CronBundle\Job\JobRegistry;
 use Hgabka\CronBundle\Job\JobState;
 use Hgabka\CronBundle\Job\JobStateResolver;
 use Hgabka\UtilsBundle\Helper\DateFormats;
@@ -18,7 +19,6 @@ use Sonata\AdminBundle\Datagrid\ListMapper;
 use Sonata\AdminBundle\Route\RouteCollectionInterface;
 use Sonata\AdminBundle\Show\ShowMapper;
 use Sonata\DoctrineORMAdminBundle\Filter\ChoiceFilter;
-use Sonata\DoctrineORMAdminBundle\Filter\StringFilter;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Contracts\Service\Attribute\Required;
@@ -45,12 +45,26 @@ class CronRunAdmin extends AbstractAdmin
 
     private JobStateResolver $states;
 
+    private ?JobRegistry $registry = null;
+
     private string $baseListTemplate = '@SonataAdmin/CRUD/base_list.html.twig';
 
     #[Required]
     public function setStates(JobStateResolver $states): void
     {
         $this->states = $states;
+    }
+
+    #[Required]
+    public function setRegistry(JobRegistry $registry): void
+    {
+        $this->registry = $registry;
+    }
+
+    /** the title of a job (a translation key or a text), or its name: also for the runs of a job that is gone */
+    public function getJobLabel(string $name): string
+    {
+        return $this->registry?->get($name)?->label() ?? $name;
     }
 
     /**
@@ -80,7 +94,12 @@ class CronRunAdmin extends AbstractAdmin
     #[Override]
     public function toString(object $object): string
     {
-        return sprintf('%s (%s)', $object->getJob(), DateFormats::format($object->getStartedAt(), true));
+        $label = $this->getJobLabel($object->getJob());
+        if ($label !== $object->getJob()) {
+            $label = $this->getTranslator()->trans($label, [], 'messages');
+        }
+
+        return sprintf('%s (%s)', $label, DateFormats::format($object->getStartedAt(), true));
     }
 
     #[Override]
@@ -131,7 +150,7 @@ class CronRunAdmin extends AbstractAdmin
     protected function configureListFields(ListMapper $list): void
     {
         $list
-            ->add('job', null, ['label' => 'hg_cron.label.job', 'sortable' => true])
+            ->add('job', null, ['label' => 'hg_cron.label.job', 'sortable' => true, 'template' => '@HgabkaCron/Admin/list_job.html.twig'])
             ->add('startedAt', null, ['label' => 'hg_cron.label.started_at', 'sortable' => true, 'template' => '@HgabkaCron/Admin/list_datetime.html.twig'])
             ->add('duration', null, ['label' => 'hg_cron.label.duration', 'template' => '@HgabkaCron/Admin/list_duration.html.twig'])
             ->add('status', null, ['label' => 'hg_cron.label.status', 'sortable' => true, 'template' => '@HgabkaCron/Admin/list_status.html.twig'])
@@ -148,7 +167,14 @@ class CronRunAdmin extends AbstractAdmin
     protected function configureDatagridFilters(DatagridMapper $filter): void
     {
         $filter
-            ->add('job', StringFilter::class, ['label' => 'hg_cron.label.job'])
+            ->add('job', ChoiceFilter::class, [
+                'label' => 'hg_cron.label.job',
+                'field_type' => ChoiceType::class,
+                'field_options' => [
+                    'choices' => $this->jobChoices(),
+                    'choice_translation_domain' => 'messages',
+                ],
+            ])
             ->add('status', ChoiceFilter::class, [
                 'label' => 'hg_cron.label.status',
                 'field_type' => ChoiceType::class,
@@ -171,7 +197,7 @@ class CronRunAdmin extends AbstractAdmin
     {
         $show
             ->with('hg_cron.block.run', ['label' => 'hg_cron.block.run'])
-            ->add('job', null, ['label' => 'hg_cron.label.job'])
+            ->add('job', null, ['label' => 'hg_cron.label.job', 'template' => '@HgabkaCron/Admin/show_job.html.twig'])
             ->add('commandLine', null, ['label' => 'hg_cron.label.command_line'])
             ->add('startedAt', null, ['label' => 'hg_cron.label.started_at', 'template' => '@HgabkaCron/Admin/show_datetime.html.twig'])
             ->add('finishedAt', null, ['label' => 'hg_cron.label.finished_at', 'template' => '@HgabkaCron/Admin/show_datetime.html.twig'])
@@ -181,5 +207,20 @@ class CronRunAdmin extends AbstractAdmin
             ->add('output', null, ['label' => 'hg_cron.label.output', 'template' => '@HgabkaCron/Admin/show_output.html.twig'])
             ->end()
         ;
+    }
+
+    /**
+     * @return array<string, string> what people see => the name of the job
+     */
+    private function jobChoices(): array
+    {
+        $choices = [];
+        foreach ($this->registry?->all() ?? [] as $job) {
+            $label = $job->label();
+            // two jobs with the same title stay two choices
+            $choices[isset($choices[$label]) ? $job->name : $label] = $job->name;
+        }
+
+        return $choices;
     }
 }
