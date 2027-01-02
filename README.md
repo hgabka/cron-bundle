@@ -275,20 +275,20 @@ vendor/bin/phpstan analyse
 
 A tárolós és a runner tesztek memóriabeli SQLite-ot használnak (`pdo_sqlite` kell, enélkül kihagyódnak).
 
-## 8.16.0: a feladatok a rendszerállapot oldalon
-
-A `hgabka/utils-bundle` 8.18 rendszerállapot oldalán (`hgabka_utils.system_info`) megjelenik a bekapcsolt feladatok száma, az utolsó indulás és a hibás vagy elmaradt feladatok neve. Beállítani nem kell. A `/health` végpontot nem befolyásolja.
-
-## 8.16.2
-
-- Az admin listáin a dátumok a nyelv szerinti formában jelennek meg.
-
-## 8.17.0
-
-- Az admin és a rendszerállapot oldal dátumai a `hgabka/utils-bundle` 8.21 közös formátumában (a nyelv hosszú dátuma) jelennek meg.
-
 ## 8.18.0
 
 - Az admin oldal magától frissül: a feladatok és a futások táblázata 3 másodpercenként, ha valami fut vagy sorban áll, egyébként 20 másodpercenként. Háttérben lévő fülön nem kérdez le, az oldal tetején kikapcsolható.
 - A feladatoknak címe lehet (`title` az `#[AsCronJob]`-ban vagy a YAML-ban): az admin ezt mutatja a parancsnév helyett. Cím nélkül a parancsnév látszik.
 - Javítás: a `hgabka:cron:run --job=…` az adott feladat sorban álló kérését hajtja végre, nem indít mellé újat.
+
+## 8.17.0
+
+- Az admin és a rendszerállapot oldal dátumai a `hgabka/utils-bundle` 8.21 közös formátumában (a nyelv hosszú dátuma) jelennek meg.
+
+## 8.16.2
+
+- Az admin listáin a dátumok a nyelv szerinti formában jelennek meg.
+
+## 8.16.0: a feladatok a rendszerállapot oldalon
+
+A `hgabka/utils-bundle` 8.18 rendszerállapot oldalán (`hgabka_utils.system_info`) megjelenik a bekapcsolt feladatok száma, az utolsó indulás és a hibás vagy elmaradt feladatok neve. Beállítani nem kell. A `/health` végpontot nem befolyásolja.
